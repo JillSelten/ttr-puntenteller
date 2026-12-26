@@ -32,6 +32,9 @@ jobs:
           npx cap add android
           npx cap sync android
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
+          # camera voor de bordscanner en de meekijkende camera
+          sed -i "s#<uses-permission android:name=\"android.permission.INTERNET\" />#<uses-permission android:name=\"android.permission.INTERNET\" />\n    <uses-permission android:name=\"android.permission.CAMERA\" />#" android/app/src/main/AndroidManifest.xml
+          grep -q "permission.CAMERA" android/app/src/main/AndroidManifest.xml
           RES=android/app/src/main/res
           rm -rf $RES/mipmap-anydpi-v26
           for d in $RES/mipmap-*; do cp ../icon-192.png $d/ic_launcher.png; cp ../icon-192.png $d/ic_launcher_round.png; done
