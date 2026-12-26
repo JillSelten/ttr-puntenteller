@@ -181,7 +181,9 @@ const ER=`Edinburgh London 4|London Dieppe 2|London Amsterdam 2|Dieppe Paris 1|D
 const ET=`Brest Petrograd 20 L|Cadiz Stockholm 21 L|Edinburgh Athina 21 L|Kobenhavn Erzurum 21 L|Lisboa Danzig 20 L|Palermo Moskva 20 L|Amsterdam Pamplona 7|Amsterdam Wilno 12|Angora Kharkov 10|Athina Angora 5|Athina Wilno 11|Barcelona Bruxelles 8|Barcelona Muenchen 8|Berlin Bucuresti 8|Berlin Moskva 12|Berlin Roma 9|Brest Marseille 7|Brest Venezia 8|Bruxelles Danzig 9|Budapest Sofia 5|Edinburgh Paris 7|Essen Kyiv 10|Frankfurt Kobenhavn 5|Frankfurt Smolensk 13|Kyiv Petrograd 6|Kyiv Sochi 8|London Berlin 7|London Wien 10|Madrid Dieppe 8|Madrid Zuerich 8|Marseille Essen 8|Palermo Constantinople 8|Paris Wien 8|Paris Zagrab 7|Riga Bucuresti 10|Roma Smyrna 8|Rostov Erzurum 5|Sarajevo Sevastopol 8|Smolensk Rostov 8|Sofia Smyrna 5|Stockholm Wien 11|Venezia Constantinople 10|Warszawa Smolensk 6|Zagrab Brindisi 6|Zuerich Brindisi 6|Zuerich Budapest 6`.split('|').map(s=>{const[a,b,v,l]=s.split(' ');return[a,b,+v,!!l]});
 const cn=c=>CITY[c][2]||c;
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const XY={};for(const[c,[la,lo]]of Object.entries(CITY))XY[c]=[Math.round((lo+10.5)*.67*28.7+10),Math.round((61-la)*28.7+10)];
+// Plek van elke stad zoals op het echte Europa-bord (afgelezen van een foto van het bord, 180° gedraaid).
+const BOARD={Edinburgh:[1575,1215],London:[1490,1010],Amsterdam:[1340,950],Dieppe:[1515,880],Brest:[1655,830],Paris:[1440,815],Bruxelles:[1385,935],Essen:[1220,980],Frankfurt:[1245,905],Kobenhavn:[1120,1175],Stockholm:[965,1265],Berlin:[1070,985],Muenchen:[1155,835],Zuerich:[1250,760],Marseille:[1305,600],Pamplona:[1555,575],Barcelona:[1530,425],Madrid:[1725,430],Lisboa:[1840,400],Cadiz:[1725,310],Venezia:[1130,690],Roma:[1110,545],Brindisi:[1000,500],Palermo:[1055,325],Wien:[975,825],Zagrab:[995,670],Budapest:[900,780],Sarajevo:[855,580],Sofia:[745,575],Athina:[760,375],Bucuresti:[650,685],Constantinople:[545,480],Smyrna:[610,330],Angora:[405,355],Erzurum:[265,430],Sochi:[265,630],Sevastopol:[420,665],Rostov:[275,785],Kharkov:[350,870],Kyiv:[580,935],Smolensk:[475,1050],Moskva:[360,1075],Petrograd:[530,1250],Riga:[785,1230],Wilno:[650,1050],Warszawa:[825,1010],Danzig:[900,1105]};
+const XY={};for(const[c,[x,y]]of Object.entries(BOARD))XY[c]=[Math.round((1840-x)*.62+30),Math.round((1265-y)*.62+40)];
 
 /* ---------- Alle versies ---------- */
 const V=(id,n,y,g,o)=>({id,n,y,g,p:'2–5',tr:0,max:6,b:[],x:[],r:[],tb:'Meestal: wie de meeste bestemmingskaartjes voltooide. Controleer je regelboek.',...o});
@@ -315,8 +317,8 @@ function sample(){
     p('Chris',2,[['Dieppe','Brest'],['Dieppe','Bruxelles'],['Amsterdam','Bruxelles'],['Amsterdam','Essen'],['Essen','Kobenhavn'],['Kobenhavn','Stockholm'],['Essen','Berlin'],['Berlin','Warszawa'],['Warszawa','Kyiv'],['Kyiv','Kharkov']],[['Frankfurt','Kobenhavn'],['Amsterdam','Wilno'],['Essen','Kyiv']],[])]};
 }
 let S,armed=null,memo=new Map(),q={rq:'',tq:'',vq:'',zq:''},rv=null,fit=false,AI=null,photos=[],ai={state:'',msg:'',id:null},note='',ROOM=null,peers={},wake=null;
-const APP='2.2';
-const LOG=[['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
+const APP='2.3';
+const LOG=[['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
 
 /* ---------- Licht/donker ---------- */
 const hostTheme=document.documentElement.dataset.theme;
@@ -494,7 +496,7 @@ function boardSvg(P,ro){
     return drawn+mid+(ro?'':`<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-a="edge" data-i="${i}"><title>${cn(a)} – ${cn(b)} (${l})</title></line>`);}).join('');
   const sts=S.players.flatMap(p=>p.sc.map(c=>{const[x,y]=XY[c];return `<path d="M${x-9} ${y-6}l9-9 9 9v10h-18z" fill="${col(p)}" stroke="#fff" stroke-width="1.5"/>`;}));
   const cities=Object.keys(CITY).map(c=>{const[x,y]=XY[c];return `<circle class="ct" cx="${x}" cy="${y}" r="5"/><text x="${x+8}" y="${y-7}">${cn(c)}</text>`;}).join('');
-  return `<svg viewBox="0 0 1040 730" ${fit?'width="100%"':'width="1040" height="730"'} role="img" aria-label="Kaart van het Europa-bord met geclaimde routes"><rect width="1040" height="730" fill="var(--sea)"/>${lines}${sts.join('')}${cities}</svg>`;
+  return `<svg viewBox="0 0 1100 660" ${fit?'width="100%"':'width="1100" height="660"'} role="img" aria-label="Kaart van het Europa-bord met geclaimde routes"><rect width="1100" height="660" fill="var(--sea)"/>${lines}${sts.join('')}${cities}</svg>`;
 }
 
 W.tel=()=>{const v=ver(),P=S.players[S.cur],c=calc(P),cl=col(P),over=v.tr&&c.trains>v.tr;
