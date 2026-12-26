@@ -1,9 +1,12 @@
-# Bouwt bij elke push naar main een ondertekende Android-app (APK) en zet die bij Releases.
+# Bouwt alleen een nieuwe Android-app (APK) als dit bestand verandert of als je hem handmatig start (Actions > Android-app > Run workflow).
+# Gewone updates van de app gaan via GitHub Pages: de app haalt ze zelf op met "Zoek naar updates", zonder nieuwe APK.
+# Verhoog NATIVE in index.html alleen als er iets aan de Android-kant verandert; dan vraagt de app om deze APK.
 # Altijd dezelfde sleutel (secrets ANDROID_KEYSTORE / ANDROID_KEY_PASSWORD), zodat een nieuwe versie over de oude heen installeert.
 name: Android-app
 on:
   push:
     branches: [main]
+    paths: [.github/workflows/android.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,7 +30,7 @@ jobs:
           cp index.html manifest.json sw.js icon-192.png icon-512.png app/www/
           cd app
           npm init -y >/dev/null
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7
           npx cap init "TTR teller" nl.ttrteller.app --web-dir www
           npx cap add android
           npx cap sync android
