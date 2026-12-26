@@ -67,6 +67,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .full{width:100%}
 select,input[type=text],input[type=search],input[type=number]{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
@@ -303,7 +304,7 @@ const FAQ=[
 ['USA','Wat is de Globetrotter?','Uit USA 1910: 15 punten voor de speler met de meeste voltooide bestemmingskaartjes. Bij gelijke stand krijgen ze het allemaal.'],
 ['India','Wat is de Mandala-bonus?','Je krijgt bonuspunten voor elk voltooid kaartje waarvan de steden via twee volledig verschillende routes zijn verbonden: 1/2/3/4/5/6+ kaartjes = 5/10/20/30/35/40 punten.'],
 ['Zwitserland','Hoe werken landkaartjes in Zwitserland?','Verbind de stad of het land met een van de genoemde buurlanden. Je scoort de hoogste waarde die je haalt. Haal je er geen, dan verlies je de laagste waarde.'],
-['Europa','Hoe werkt het bord scannen met een foto?','Bij Tellen tik je op Foto (of Filmpje) van het bord en daarna op de 4 hoekpunten van het speelbord. De app zoekt de steden op je foto, trekt de foto recht en zet hem als kaart onder Het bord. Daar kies je een speler en tik je de routes aan waar zijn treinen staan, zodat alleen telt wat je zelf op de foto ziet. De app doet ook voorstellen, maar die staan nooit vanzelf aangevinkt. Alles gebeurt op je telefoon, zonder internet. Het werkt alleen voor Europa, en het beste bij een foto recht van boven zonder felle lamp of schaduw.'],
+['Europa','Hoe werkt het bord scannen met een foto?','Bij Tellen tik je op Foto (of Filmpje) van het bord en daarna op de 4 hoekpunten van het speelbord. De app zoekt de steden op je foto, trekt de foto recht en zet hem als kaart onder Het bord. Routes waar de treinen duidelijk anders van kleur zijn dan het spoor vult de app zelf in. Staat een trein op een spoor van bijna dezelfde kleur (geel op geel, rood op oranje), dan vraagt de app het je met een uitvergrote foto. Tot slot tel je per speler de treinen die over zijn: klopt dat met de kaart, dan klopt de telling. Alles gebeurt op je telefoon, zonder internet. Het werkt alleen voor Europa, en het beste bij een foto recht van boven zonder felle lamp of schaduw.'],
 ['App','Waar worden mijn gegevens bewaard?','Alleen in de browser van dit toestel. Wis je je browsergegevens, dan is de historie weg.'],
 ['App','Kan een route op het Europa-bord van twee spelers zijn?','Ja, omdat dubbele routes twee sporen hebben. De app laat maximaal 2 spelers per verbinding toe.']
 ];
@@ -325,8 +326,8 @@ function sample(){
     p('Chris',2,[['Dieppe','Brest'],['Dieppe','Bruxelles'],['Amsterdam','Bruxelles'],['Amsterdam','Essen'],['Essen','Kobenhavn'],['Kobenhavn','Stockholm'],['Essen','Berlin'],['Berlin','Warszawa'],['Warszawa','Kyiv'],['Kyiv','Kharkov']],[['Frankfurt','Kobenhavn'],['Amsterdam','Wilno'],['Essen','Kyiv']],[])]};
 }
 let S,armed=null,memo=new Map(),q={rq:'',tq:'',vq:'',zq:''},rv=null,fit=false,note='',ROOM=null,peers={},wake=null;
-const APP='2.8';
-const LOG=[['2.8','Bord scannen: de app zoekt zelf de steden op je foto, dus goed getikte hoeken worden niet meer geweigerd. Je eindfoto wordt rechtgetrokken en is daarna de kaart bij Tellen: tik per speler de routes aan die je op je foto ziet. Voorstellen van de app staan nooit vanzelf aangevinkt. Nieuw: een filmpje van het bord kan ook; de app kiest het scherpste beeld.'],['2.7','Updates zonder nieuwe app: Instellingen → Zoek naar updates haalt de nieuwste versie op en je spellen blijven bewaard. De kaart van Europa ligt nu precies zoals het echte bord, en je kunt een foto van je eigen bord als achtergrond kiezen (Instellingen → Kaart van Europa).'],['2.6','Bord scannen werkt nu zonder internet en zonder AI: foto maken, 4 hoeken aantikken, klaar. Ook de meekijkende camera werkt offline. Versie herkennen via een foto is eruit; je kiest je versie zelf.'],['2.5','Nieuwe startpagina, menu Instellingen met licht/donker en een knop om updates te zoeken, rustiger navigatie.'],['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
+const APP='2.9';
+const LOG=[['2.9','Bord scannen vult nu zelf de routes in die de app zeker ziet. Waar trein en spoor bijna dezelfde kleur hebben, stelt de app een korte vraag met een uitvergrote foto. Nieuw: tel per speler de treinen die over zijn, dan controleert de app of de telling klopt. In de uitslag staan stations en de langste route nu apart.'],['2.8','Bord scannen: de app zoekt zelf de steden op je foto, dus goed getikte hoeken worden niet meer geweigerd. Je eindfoto wordt rechtgetrokken en is daarna de kaart bij Tellen: tik per speler de routes aan die je op je foto ziet. Voorstellen van de app staan nooit vanzelf aangevinkt. Nieuw: een filmpje van het bord kan ook; de app kiest het scherpste beeld.'],['2.7','Updates zonder nieuwe app: Instellingen → Zoek naar updates haalt de nieuwste versie op en je spellen blijven bewaard. De kaart van Europa ligt nu precies zoals het echte bord, en je kunt een foto van je eigen bord als achtergrond kiezen (Instellingen → Kaart van Europa).'],['2.6','Bord scannen werkt nu zonder internet en zonder AI: foto maken, 4 hoeken aantikken, klaar. Ook de meekijkende camera werkt offline. Versie herkennen via een foto is eruit; je kiest je versie zelf.'],['2.5','Nieuwe startpagina, menu Instellingen met licht/donker en een knop om updates te zoeken, rustiger navigatie.'],['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
 
 /* ---------- Licht/donker ---------- */
 const hostTheme=document.documentElement.dataset.theme;
@@ -389,6 +390,8 @@ function samples(P,dbl){const out=[],E=16,ST=5,offs=dbl?[-20,-15,-10,-5,0,5,10,1
 return{homog,ap,CW,CH,CAN,samples};})();
 
 // Offline board scanner. img={data,width,height}, taps=4 board corners in image px (any order), D=scan data, cols=[colour index per player]
+// Gedrukte kleur per spoor (dubbel: twee letters). r rood, o oranje, y geel, e groen, b blauw, p roze, w wit, z zwart, g grijs.
+BSD.pc=["zo","gg","g","p","o","e","y","w","z","z","p","yr","wo","g","g","eb","b","gg","b","e","zr","p","wz","r","g","y","e","p","g","g","yw","g","py","e","o","b","p","y","o","g","z","w","g","g","z","g","r","g","b","rw","g","b","o","r","w","g","g","g","b","w","e","g","y","r","g","g","g","g","p","g","e","p","g","g","o","o","g","e","g","y","w","b","g","g","z","g","g","g","g","r"];
 const SCAN=(()=>{const{homog,ap,CAN,samples}=SC;
 // plastic train colours (rough, warm indoor light) by app colour index: Rood, Blauw, Groen, Geel, Zwart, Paars
 const PROTO=[[150,40,35],[35,70,125],[55,110,55],[205,165,40],[40,38,38],[100,55,115]];
@@ -418,30 +421,33 @@ function scan(img,taps,D,cols,opt={}){
  const F=fit(M,ctrl,.6),Fb=fit(M,D.bg,.8);
  const tau=Math.max(34,2.6*Fb.med);
  const toRef=o=>o.map((v,ch)=>(v-F.b[ch])/(F.a[ch]||1));
- // per route: best normal shift, changed samples
- const per=R.map((rr,ri)=>{const cl=D.r[ri].c;let bestS=null;
-  const nr=rr.length,nc=rr[0]?rr[0].length:0,E=[];let k=0;for(let a=0;a<nr;a++){E.push([]);for(let b=0;b<nc;b++)E[a].push(pal[parseInt(cl[k++],32)]);}
-  for(const sh of[-4,-2,0,2,4]){const ch=[];let n=0,dk=0,rc=0,rA=0,rB=0;for(let a=0;a<nr;a++){let cC=0,cA=0,cB=0;const row=rr[a],[x0,y0]=row[0],[x1,y1]=row[nc-1],l=Math.hypot(x1-x0,y1-y0)||1,nx=(x1-x0)/l,ny=(y1-y0)/l;
-    for(let b=0;b<nc;b++){const[x,y]=row[b],o=px(...M(x+nx*sh,y+ny*sh));if(!o)continue;n++;let d=1e9;
-     for(let da=-1;da<=1;da++)for(let db=-1;db<=1;db++){const e=E[a+da]?.[b+db];if(e){const dd=Math.hypot(o[0]-F.a[0]*e[0]-F.b[0],o[1]-F.a[1]*e[1]-F.b[1],o[2]-F.a[2]*e[2]-F.b[2]);if(dd<d){d=dd;var lum=(o[0]+o[1]+o[2]-(F.a[0]*e[0]+F.b[0]+F.a[1]*e[1]+F.b[1]+F.a[2]*e[2]+F.b[2]))/3;}}}
-     const e0=E[a][b],l0=(o[0]+o[1]+o[2]-(F.a[0]*e0[0]+F.b[0]+F.a[1]*e0[1]+F.b[1]+F.a[2]*e0[2]+F.b[2]))/3;if(d>tau){ch.push(toRef(o));if(b>=2&&b<=nc-3)cC++;if(b>=1&&b<=3)cA++;if(b>=nc-4&&b<=nc-2)cB++;}else if(l0<-16)dk++;}if(cC)rc++;if(cA>=2)rA++;if(cB>=2)rB++;}
-   if(!bestS||ch.length<bestS.ch.length)bestS={sh,ch,n,dk,rc:rc/(nr||1),rl:Math.max(rA,rB)/(nr||1),r2:Math.min(rA,rB)/(nr||1)};}
-  return bestS;});
- // adapt prototypes of the players' colours on clearly covered routes
- let pro=cols.map(c=>PROTO[c].slice());const near=o=>{let bi=0,bd=1e9;pro.forEach((p,i)=>{const d=Math.hypot(o[0]-p[0],o[1]-p[1],o[2]-p[2]);if(d<bd){bd=d;bi=i;}});return[bi,bd];};
- for(let it=0;it<4;it++){const s=pro.map(()=>[0,0,0,0]);per.forEach(r=>{if(r.n&&r.ch.length/r.n>.45)for(const o of r.ch){const[i]=near(o);s[i][0]+=o[0];s[i][1]+=o[1];s[i][2]+=o[2];s[i][3]++;}});pro=pro.map((p,i)=>s[i][3]>20?[0,1,2].map(c=>(p[c]+s[i][c]/s[i][3])/2):p);}
- const out=per.map((r,ri)=>{const dbl=D.r[ri].d,cov=r.n?r.ch.length/r.n:0,cnt=cols.map(()=>0);for(const o of r.ch)cnt[near(o)[0]]++;
-  const order=cnt.map((v,i)=>[v,i]).sort((p,q)=>q[0]-p[0]),tot=r.ch.length||1;
-  let st,p=[];
-  const dark=r.n?r.dk/r.n:0;
-  if(cov<.12&&cov+dark<.25)st='leeg';else if(cov<.12){st='twijfel';p=[];}
-  else if(!dbl){const sh=order[0][0]/tot;if(cov>=.4&&sh>=.8&&r.rc>=.85){st='zeker';p=[cols[order[0][1]]];}else{st='twijfel';p=[cols[order[0][1]]];}}
-  else{const sh1=order[0][0]/tot,sh2=(order[1]?.[0]||0)/tot;
-   if(sh2>=.3&&cov>=.33&&sh1+sh2>=.85&&r.r2>=.8){st='zeker';p=[cols[order[0][1]],cols[order[1][1]]];}
-   else if(sh1>=.85&&cov>=.2&&cov<=.62&&r.rl>=.85){st='zeker';p=[cols[order[0][1]]];}
-   else{st='twijfel';p=[cols[order[0][1]]].concat(sh2>=.25?[cols[order[1][1]]]:[]);}}
-  return{i:ri,st,p,cov:Math.round(cov*100)};});
- return{C,map:M,cities:q0&&q0.inl,q:Math.round(Fb.med),tau:Math.round(tau),routes:out};
+ // per route: compare each sample with the expected paint and with the players' plastic colours (no global threshold)
+ let cal=pal;{const acc=pal.map(()=>[]);R.forEach((rr,ri)=>{const cl=D.r[ri].c;let k=0;rr.forEach(row=>row.forEach(([x,y])=>{const ci=parseInt(cl[k++],32);if(k%2)return;const o=px(...M(x,y));if(o){const oR=toRef(o),e=pal[ci];acc[ci].push([Math.hypot(oR[0]-e[0],oR[1]-e[1],oR[2]-e[2]),oR]);}}));});
+  cal=pal.map((e,ci)=>{const v=acc[ci].sort((p,q)=>p[0]-q[0]);if(v.length<30)return e;const u=v.slice(0,Math.ceil(v.length*.5));return[0,1,2].map(c=>{const z=u.map(t=>t[1][c]).sort((p,q)=>p-q);return z[z.length>>1];});});}
+ const per=R.map((rr,ri)=>{const cl=D.r[ri].c;const nr=rr.length,nc=rr[0]?rr[0].length:0,E=[];let k=0;for(let a=0;a<nr;a++){E.push([]);for(let b=0;b<nc;b++)E[a].push(cal[parseInt(cl[k++],32)]);}
+  const SH=[];const dbl0=D.r[ri].d;for(let q=dbl0?-8:-12;q<=(dbl0?8:12);q+=2)SH.push(q);const all=[];for(const sh of SH){const S=[];let sum=0;for(let a=0;a<nr;a++){const row=rr[a],[x0,y0]=row[0],[x1,y1]=row[nc-1],l=Math.hypot(x1-x0,y1-y0)||1,nx=(x1-x0)/l,ny=(y1-y0)/l;
+    for(let b=0;b<nc;b++){const[x,y]=row[b],o=px(...M(x+nx*sh,y+ny*sh));if(!o)continue;const oR=toRef(o);let d=1e9;for(let da=-1;da<=1;da++)for(let db=-1;db<=1;db++){const e=E[a+da]?.[b+db];if(e){const dd=Math.hypot(oR[0]-e[0],oR[1]-e[1],oR[2]-e[2]);if(dd<d)d=dd;}}S.push({a,b,oR,d});sum+=Math.min(d,80);}}
+   all.push({S,sum,nr,nc,sh});}
+  all.sort((x,y)=>Math.abs(x.sh)-Math.abs(y.sh));return{...all[0],all};});
+ // self-calibrate the players' plastic colours on samples that are clearly not paint
+ let pro=cols.map(c=>PROTO[c].slice());const dist=(o,p)=>Math.hypot(o[0]-p[0],o[1]-p[1],o[2]-p[2]);
+ const near=o=>{let bi=0,bd=1e9;pro.forEach((p,i)=>{const d=dist(o,p);if(d<bd){bd=d;bi=i;}});return[bi,bd];};
+ for(let it=0;it<5;it++){const s=pro.map(()=>[[],[],[]]);per.forEach(r=>{for(const q of r.S)if(q.d>55){const[i,bd]=near(q.oR);if(bd<q.d*.8)for(let c=0;c<3;c++)s[i][c].push(q.oR[c]);}});
+  pro=pro.map((p,i)=>s[i][0].length>40?s[i].map(v=>{v.sort((x,y)=>x-y);return v[v.length>>1];}):p);}
+ const share=(S,bs)=>{const cnt=cols.map(()=>0);let n=0;for(const q of S){if(!bs.includes(q.b))continue;n++;const[i,bd]=near(q.oR);if(bd<Math.min(q.d*.75,70))cnt[i]++;}return Math.max(...cnt)/(n||1);};
+ const out=per.map((r0,ri)=>{const dbl=D.r[ri].d,nc=r0.nc;const ln=dbl?[[1,2,3],[nc-4,nc-3,nc-2]]:[[2,3,4]];let r=r0,bv=-1;for(const c of r0.all){const v=ln.reduce((t,bs)=>t+share(c.S,bs),0)-Math.abs(c.sh)*.004;if(v>bv){bv=v;r=c;}}
+  const lanes=dbl?[[1,2,3],[nc-4,nc-3,nc-2]]:[[2,3,4]];
+  const L=lanes.map(bs=>{const cnt=cols.map(()=>0);let n=0;for(const q of r.S){if(!bs.includes(q.b))continue;n++;const[i,bd]=near(q.oR);if(bd<Math.min(q.d*.75,70))cnt[i]++;}
+   const o=cnt.map((v,i)=>[v/(n||1),i]).sort((x,y)=>y[0]-x[0]);return{n,top:o[0],sec:o[1]||[0,0],all:o};});
+  // printed colour of each lane (D.pc): where it looks like a player's trains, the app never decides itself
+  const SIM=['ro','b','e','y','z','p'],pcs=(D.pc&&D.pc[ri])||'',simL=L.map((l,k)=>cols.map((c,i)=>SIM[c]&&SIM[c].includes(pcs[k]||pcs[0])?i:-1).filter(i=>i>=0));
+  const lab=(l,k)=>{const sim=simL[k];if(l.top[0]>=(opt.on||.25)&&l.sec[0]<.12)return sim.includes(l.top[1])?'?':'pl';if(l.top[0]<.12)return sim.length?'?':'leeg';return'?';};
+  const ls=L.map(lab);let st,p=[];
+  if(ls.includes('?')){st='twijfel';p=L.filter(l=>l.top[0]>=.25).map(l=>cols[l.top[1]]);}
+  else if(ls.every(x=>x=='leeg')){st='leeg';}
+  else{st='zeker';p=L.filter((l,k)=>ls[k]=='pl').map(l=>cols[l.top[1]]);if(p.length==2&&p[0]==p[1])st='twijfel';} // one player cannot own both lanes
+  return{i:ri,st,p,sim:simL.some(x=>x.length),sh:r.sh,cov:Math.round(L[0].top[0]*100),lanes:L.map(l=>l.all.map(([v,i])=>cols[i]+':'+Math.round(v*100)).join(' '))};});
+ return{C,map:M,cities:q0&&q0.inl,q:Math.round(Fb.med),tau:Math.round(tau),pro:pro.map(p=>p.map(Math.round)),routes:out};
 
  function bil(x,y){const x0=Math.floor(x),y0=Math.floor(y);if(x0<0||y0<0||x0>=W-1||y0>=Hh-1)return null;const fx=x-x0,fy=y-y0,i=(y0*W+x0)*4,j=i+W*4,d=img.data,o=[0,0,0];
   for(let c=0;c<3;c++)o[c]=d[i+c]*(1-fx)*(1-fy)+d[i+4+c]*fx*(1-fy)+d[j+c]*(1-fx)*fy+d[j+4+c]*fx*fy;return o;}
@@ -477,7 +483,7 @@ return{scan,PROTO};})();
 // Werkt zo: je tikt de 4 hoeken van het bord aan, de app legt zijn opgemeten bord eroverheen en kijkt per route of de kleur van het lege bord veranderd is door treintjes.
 let est=null,cam={stream:null,timer:null,busy:false,msg:'',taps:null,size:null};const camVideo=document.createElement('video');camVideo.muted=true;camVideo.playsInline=true;camVideo.setAttribute('playsinline','');camVideo.style.cssText='width:100%;max-height:40vh;border-radius:10px;background:#000;margin:8px 0;object-fit:cover';
 const snapshot=()=>({ttr:1,t:Math.max(S.ts||0,est?.t||0),map:S.map,ps:results().map(r=>({n:r.p.n,c:r.p.c,total:r.total})),...(est?{est}:{})});
-let bs={mode:'',purpose:'',cv:null,img:null,taps:[],msg:'',res:null,merged:null,sel:new Set(),n:0};
+let bs={mode:'',purpose:'',cv:null,img:null,taps:[],msg:'',res:null,merged:null,done:new Set(),q:[],qi:0,n:0};
 const bsCols=()=>S.players.map(p=>p.c).filter(c=>c<SCAN.PROTO.length);
 async function loadImg(src){const im=src instanceof HTMLVideoElement?src:await new Promise((ok,no)=>{const u=URL.createObjectURL(src),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u;});
   const w0=im.videoWidth||im.naturalWidth,h0=im.videoHeight||im.naturalHeight,s=Math.min(1,1600/Math.max(w0,h0)),cv=document.createElement('canvas');cv.width=Math.round(w0*s);cv.height=Math.round(h0*s);const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,cv.width,cv.height);return{cv,img:g.getImageData(0,0,cv.width,cv.height)};}
@@ -505,11 +511,22 @@ function bsRun(){bs.mode='busy';bs.msg='Bezig met lezen van het bord… dit duur
     if(r.err){bs.mode='tap';bs.taps=[];bs.msg=r.err+' Tik de 4 hoeken nog eens. Lukt het niet, maak dan een nieuwe foto: het hele bord in beeld, recht van boven, zonder felle lamp of schaduw over het bord.';render();return;}
     if(bs.purpose=='bg'){bgSave(r);return;}
     if(bs.purpose=='live'){cam.taps=r.C;cam.size=[bs.img.width,bs.img.height];setEst(r);bs={...bs,mode:'',cv:null,img:null,taps:[],res:null};render();return;}
-    bs.res=r;bs.n++;bs.merged=bsMerge(bs.merged,r);bs.mode='res';bs.sel=new Set();
+    if(!bs.merged)bs.done=new Set();bs.res=r;bs.n++;bs.merged=bsMerge(bs.merged,r);bs.mode='res';const k=bsAuto();save();
     try{endImg=rectify(r.map,bs.img);try{localStorage.setItem('ttr-endbg',endImg)}catch(e){}}catch(e){}
-    bs.msg='Je foto ligt nu rechtgetrokken als kaart hieronder. Kies bovenaan een speler en tik op de kaart de routes aan waar zijn treinen staan. Zo telt alleen wat jij op je eigen foto ziet.';
+    bs.msg=`Ik heb ${k} route${k==1?'':'s'} zelf ingevuld.`+(bs.q.length?` Bij ${bs.q.length} route${bs.q.length==1?'':'s'} weet ik het niet zeker, omdat de treinen daar op een spoor van bijna dezelfde kleur staan of slecht te zien zijn. Die vraag ik hieronder een voor een.`:'')+' Tel daarna per speler de treinen die over zijn: dan controleert de app of alles klopt.';
     render();},60);}
-const bsHas=i=>{const m=bs.merged[i];return m.p.every(c=>S.players.find(p=>p.c==c)?.e.includes(i));};
+const owners=i=>S.players.filter(p=>p.e.includes(i));
+// Zeker = van een speler en duidelijk anders van kleur dan het spoor: meteen invullen. Twijfel = vragen.
+function bsAuto(){let k=0;bs.merged.forEach((m,i)=>{if(m.st!='zeker'||bs.done.has(i))return;for(const c of m.p){const p=S.players.find(p=>p.c==c);if(p&&!p.e.includes(i)&&owners(i).length<(BSD.r[i].d?2:1)){p.e.push(i);k++;}}bs.done.add(i);});
+  bs.q=bs.merged.map((m,i)=>i).filter(i=>bs.merged[i].st=='twijfel'&&!bs.done.has(i));bs.qi=0;return k;}
+function bsQ(i,k,n){const r=BSD.r[i],xs=r.P.map(p=>p[0]),ys=r.P.map(p=>p[1]),pad=50,x0=Math.max(0,Math.min(...xs)-pad),y0=Math.max(0,Math.min(...ys)-pad),w=Math.min(1200,Math.max(...xs)+pad)-x0,h=Math.min(800,Math.max(...ys)+pad)-y0,own=owners(i),dbl=r.d,pts=r.P.map(p=>p.join(',')).join(' ');
+  return `<div class="card" style="margin:12px 0"><h4 style="margin:0 0 6px">Vraag ${k+1} van ${n}: ${cn(ER[i][0])} – ${cn(ER[i][1])} (${ER[i][2]})${dbl?' · dubbele route':''}</h4>
+<svg viewBox="${x0} ${y0} ${w} ${h}" style="width:100%;max-height:45vh;border-radius:10px;display:block;background:#000" role="img" aria-label="Uitvergrote foto van deze route"><defs><mask id="bsm"><rect width="1200" height="800" fill="#fff"/><polyline points="${pts}" fill="none" stroke="#000" stroke-width="${dbl?56:34}" stroke-linejoin="round" stroke-linecap="round"/></mask></defs><image href="${endImg||''}" width="1200" height="800"/><rect width="1200" height="800" fill="#000" fill-opacity=".6" mask="url(#bsm)"/></svg>
+<p class="small mut">${dbl?'Tik wie er op deze route staan (1 of 2 spelers) en dan op Volgende.':'Wie heeft hier treinen staan?'}</p>
+<div class="row">${S.players.map((p,pi)=>`<button class="btn" data-a="bsq" data-i="${pi}" aria-pressed="${own.includes(p)}"><span class="dot" style="background:${col(p)}"></span>${esc(p.n)}</button>`).join('')}<button class="btn" data-a="bsq" data-i="-1">Niemand</button>${dbl?'<button class="btn pri" data-a="bsqn">Volgende</button>':''}${k?'<button class="btn" data-a="bsqb">Vorige</button>':''}</div></div>`;}
+// Controle: getelde treinen per speler tegen de kaart. Een gemiste of verkeerde route geeft hier een verschil.
+function bsCheck(){const v=ver();if(!v.tr)return'';return `<h4>Controle: tel de treinen die over zijn</h4><p class="small mut">Tel per speler de treinen die nog over zijn en vul het aantal in. Klopt het bij iedereen, dan klopt de telling van de routes.</p>${S.players.map((p,pi)=>{const exp=v.tr-calc(p).trains,has=p.left!=null,ok=has&&p.left==exp;
+  return `<div class="rt"><div><span class="dot" style="background:${col(p)}"></span>${esc(p.n)}<div class="meta">Volgens de kaart ${exp} over</div>${has?`<div class="small ${ok?'':'warn'}">${ok?'Klopt.':`Klopt niet: op de kaart staan ${Math.abs(p.left-exp)} wagon${Math.abs(p.left-exp)==1?'':'s'} te ${p.left>exp?'veel':'weinig'} voor ${esc(p.n)}. Kijk de routes van ${esc(p.n)} na.`}</div>`:''}</div><input type="number" inputmode="numeric" min="0" max="${v.tr}" data-c="pleft" data-i="${pi}" value="${has?p.left:''}" aria-label="Treinen over van ${esc(p.n)}" style="width:5em"></div>`;}).join('')}`;}
 // Eigen bordfoto als achtergrond: rechtgetrokken naar de kaart en alleen op dit toestel bewaard.
 function rectify(M,im){const G=8,gw=1200/G+1,gh=800/G+1,g=[];for(let j=0;j<gh;j++)for(let i=0;i<gw;i++)g.push(M(i*G,j*G));
   const cv=document.createElement('canvas');cv.width=1200;cv.height=800;const c=cv.getContext('2d'),out=c.createImageData(1200,800);
@@ -535,19 +552,19 @@ async function camTick(){if(cam.busy||!cam.taps||!camVideo.videoWidth||bs.mode)r
   cam.busy=false;if(S.view=='live')render();}
 function liveSrc(){const mine=snapshot(),best=Object.values(peers).filter(p=>p&&p.ttr&&Array.isArray(p.ps)&&p.t>mine.t).sort((a,b)=>b.t-a.t)[0];return best?{...best,ps:best.ps.slice(0,6),remote:true}:mine;}
 function share(){try{ROOM?.presence(snapshot())}catch(e){}}
-const bsCard=(purpose)=>{const live=purpose=='live';if(bs.mode&&bs.purpose==purpose){const m=bs.merged||[],Z=m.map((x,i)=>[x,i]).filter(([x])=>x.st=='zeker'),T=m.map((x,i)=>[x,i]).filter(([x])=>x.st=='twijfel');
+const bsCard=(purpose)=>{const live=purpose=='live';if(bs.mode&&bs.purpose==purpose){
   return `<div class="card"><h3 style="margin-top:0">${bs.mode=='res'?'Gelezen van het bord':'Tik de 4 hoeken van het bord'}</h3>
 ${bs.mode=='tap'?`<p class="small mut">Tik op de 4 buitenste hoekpunten van het speelbord (${bs.taps.length} van 4). Volgorde maakt niet uit.</p>`:''}
 ${bs.msg?`<p class="note" role="status">${esc(bs.msg)}</p>`:''}
 <canvas id="bsc" style="width:100%;height:auto;border-radius:10px;touch-action:manipulation;display:block;background:#000"${bs.mode=='tap'?' data-a="bstap"':''} aria-label="Foto van het bord"></canvas>
-${bs.mode=='res'?`<p class="small mut">Op de foto: gekleurde lijn = voorstel, oranje stippel = twijfel, dunne witte lijn = leeg. Liggen de lijnen naast de sporen, tik dan op "Hoeken opnieuw".</p>
-${Z.length?`<h4>Voorstellen van de app (${Z.length})</h4><p class="small mut">Vink alleen aan wat je op de foto zelf ziet kloppen.</p>${Z.map(([x,i])=>`<label class="chk"><input type="checkbox" data-c="bss" data-i="${i}"${bs.sel.has(i)?' checked':''}${bsHas(i)?' disabled':''}> ${x.p.map(c=>`<span class="dot" style="background:${COLORS[c][1]}"></span>`).join('')} ${cn(ER[i][0])} – ${cn(ER[i][1])} (${ER[i][2]}) · ${x.p.map(c=>esc(S.players.find(p=>p.c==c)?.n||COLORS[c][0])).join(' en ')}${bsHas(i)?' · al ingevuld':''}</label>`).join('')}`:''}
-
-<div class="row">${Z.length?'<button class="btn pri" data-a="bsok">Aangevinkte routes overnemen</button>':''}<label for="bsf2" class="btn" style="display:inline-flex;align-items:center;margin:0">Extra foto</label><input type="file" id="bsf2" accept="image/*" capture="environment" hidden><button class="btn" data-a="bsre">Hoeken opnieuw</button><button class="btn" data-a="bsno">Stoppen</button></div>`
+${bs.mode=='res'?`<p class="small mut">Op de foto: gekleurde lijn = zelf ingevuld, oranje stippel = vraag, dunne witte lijn = leeg. Liggen de lijnen naast de sporen, tik dan op "Hoeken opnieuw".</p>
+${bs.q?.[bs.qi]!=null?bsQ(bs.q[bs.qi],bs.qi,bs.q.length):bs.q?.length?'<p class="note">Alle vragen beantwoord. De routes staan nu op de kaart hieronder.</p>':''}
+${bs.q?.[bs.qi]==null?bsCheck():''}
+<div class="row"><label for="bsf2" class="btn" style="display:inline-flex;align-items:center;margin:0">Extra foto</label><input type="file" id="bsf2" accept="image/*" capture="environment" hidden><button class="btn" data-a="bsre">Hoeken opnieuw</button><button class="btn" data-a="bsno">Stoppen</button></div>`
 :`<div class="row">${bs.taps.length?'<button class="btn" data-a="bsundo">Laatste tik ongedaan</button>':''}<button class="btn" data-a="bsno">Annuleren</button></div>`}</div>`;}
   if(live)return '';
   return `<div class="card"><h3 style="margin-top:0">Bord scannen met een foto</h3>
-<p class="small mut">Werkt zonder internet. Maak aan het eind een foto of filmpje van het hele bord, liefst recht van boven en zonder felle lamp of schaduw. Tik daarna de 4 hoeken aan. Je foto wordt rechtgetrokken en is dan de kaart hieronder: je tikt per speler de routes aan die je op je foto ziet.</p>
+<p class="small mut">Werkt zonder internet. Maak aan het eind een foto of filmpje van het hele bord, liefst recht van boven en zonder felle lamp of schaduw. Tik daarna de 4 hoeken aan. De app vult zelf in wat hij zeker ziet en vraagt je alleen naar routes waar hij twijfelt. Tel tot slot per speler de treinen die over zijn: dan weet je zeker dat de telling klopt.</p>
 ${bs.msg?`<p class="note" role="status">${esc(bs.msg)}</p>`:''}
 <div class="row" style="margin-top:8px"><label for="bsf" class="btn pri" style="display:inline-flex;align-items:center;margin:0">Foto van het bord</label><input type="file" id="bsf" accept="image/*" capture="environment" hidden><label for="bsv" class="btn" style="display:inline-flex;align-items:center;margin:0">Filmpje van het bord</label><input type="file" id="bsv" accept="video/*" capture="environment" hidden></div>
 <p class="small mut">Bij een filmpje: beweeg rustig over het bord en houd het even stil boven het hele bord. De app kiest het scherpste beeld.</p></div>`;};
@@ -593,7 +610,7 @@ function calc(p){
   const okMax=Math.max(...B.map(b=>b.okN)),pMax=Math.max(...B.map(b=>b.path));
   const got=active().filter(b=>b.auto=='tickets'?(c.okN==okMax&&okMax>0):b.auto=='path'?(c.path==pMax&&pMax>0):!!p.b[b.id]);
   const bonus=got.reduce((s,b)=>s+b.v,0)+c.md;
-  return {...c,got,bonus,extra:bonus+c.st+c.xs,total:c.routes+c.tP-c.tM+c.st+bonus+c.xs,hasLong:got.some(b=>b.id=='long')};
+  return {...c,got,bonus,bon:bonus+c.xs,extra:bonus+c.st+c.xs,total:c.routes+c.tP-c.tM+c.st+bonus+c.xs,hasLong:got.some(b=>b.id=='long')};
 }
 const rank=(a,b)=>b.total-a.total||b.okN-a.okN||b.stLeft-a.stLeft||b.hasLong-a.hasLong;
 const results=()=>S.players.map((p,i)=>({p,i,...calc(p)})).sort(rank);
@@ -699,7 +716,7 @@ W.tel=()=>{const v=ver(),P=S.players[S.cur],c=calc(P),cl=col(P),over=v.tr&&c.tra
 const tabs=`<div class="tabs" role="group" aria-label="Kies speler">${S.players.map((p,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="${i==S.cur}"><span class="dot" style="background:${col(p)}"></span>${esc(p.n)} · ${calc(p).total}</button>`).join('')}</div>`;
 const head=`${S.sample?'<p class="note">Dit is een voorbeeldspel op het Europa-bord. Kies bij Spel → Nieuw spel starten je eigen versie.</p>':''}
 <div class="card"><div class="tot"><div><h2 style="margin:0">${esc(P.n)}</h2><span class="mut">${v.first?'voltooide kaartjes':`${c.nR} routes · ${c.okN} van ${c.nT} kaartjes gehaald`}</span></div><span class="big">${c.total}</span></div>
-${v.tr?`<div class="meter${over?' over':''}"><i style="width:${Math.min(100,c.trains/v.tr*100)}%"></i></div><div class="small ${over?'warn':'mut'}">${c.trains} van ${v.tr} wagons gebruikt${over?' — meer dan in de doos zitten, controleer de routes':` · ${v.tr-c.trains} over`}</div>`:''}</div>`;
+${v.tr?`<div class="meter${over?' over':''}"><i style="width:${Math.min(100,c.trains/v.tr*100)}%"></i></div><div class="small ${over?'warn':'mut'}">${c.trains} van ${v.tr} wagons gebruikt${over?' — meer dan in de doos zitten, controleer de routes':` · ${v.tr-c.trains} over`}${P.left!=null?(P.left==v.tr-c.trains?` · geteld ${P.left}: klopt`:` · <b class="warn">geteld ${P.left}: klopt niet</b>`):''}</div>`:''}</div>`;
 if(v.first)return tabs+head+`<h3>Voltooide kaartjes</h3><div class="card"><div class="rt" style="border:0"><div>Aantal voltooide opdrachten<div class="meta">Wie er als eerste 6 heeft wint</div></div><div class="step"><button data-a="fj-" aria-label="Minder">−</button><output>${P.fj||0}</output><button data-a="fj+" aria-label="Meer">+</button></div></div></div>`;
 const others=new Set(S.players.flatMap(p=>p.sc).filter(x=>!P.sc.includes(x)));
 const routes=v.board?`
@@ -744,7 +761,7 @@ ${(v.x||[]).length?`<h3>Speciale punten van deze versie</h3><div class="card">${
 W.uit=()=>{const v=ver(),R=results(),w=R[0],tie=R[1]&&R[1].total==w.total;
 if(v.first)return `<h2>Uitslag</h2><div class="pod">${R.map((r,k)=>`<div class="${k==0?'pl1':''}"><span class="pos">${k+1}</span><span><span class="dot" style="background:${col(r.p)}"></span> <b>${esc(r.p.n)}</b></span><span class="big">${r.total}</span></div>`).join('')}</div><p class="mut">${v.tb}</p><button class="btn pri" data-a="save">Uitslag opslaan</button>`;
 const scale=Math.max(1,...R.map(r=>r.routes+r.tP+r.extra));
-const seg=[['Routes','var(--ink)','routes'],['Kaartjes','var(--yel)','tP'],['Bonus en overig','var(--red)','extra']];
+const seg=[['Routes','var(--ink)','routes'],['Kaartjes','var(--yel)','tP'],...(hasSt()?[['Stations over','var(--sea)','st']]:[]),[v.b.length==1&&!v.x?.length&&!v.mandala?v.b[0].n.replace(/ \(.*\)/,''):'Bonus','var(--red)','bon']];
 const ins=[];
 if(R.length>1)ins.push(tie?`${esc(w.p.n)} en ${esc(R[1].p.n)} staan gelijk op ${w.total}. Beslissing: ${v.tb}`:`${esc(w.p.n)} wint met ${w.total} punten, ${w.total-R[1].total} meer dan ${esc(R[1].p.n)}.`);
 const eff=[...R].filter(r=>r.trains).sort((a,b)=>b.total/b.trains-a.total/a.trains)[0];
@@ -775,8 +792,8 @@ ${v.board?`<h2>Het bord bij de eindstand</h2>
 <h2>Analyse</h2>
 <ul class="ins">${ins.map(t=>`<li>${t}</li>`).join('')}</ul>
 <h2>Cijfers per speler</h2>
-<table class="stack"><thead><tr><th>Speler</th><th>Routes</th><th>Wagons</th><th>Gem. lengte</th><th>Kaartjes</th><th>Bonus</th><th>Pt/wagon</th><th>Totaal</th></tr></thead><tbody>
-${R.map(r=>`<tr><td>${esc(r.p.n)}</td><td>${r.nR} (${r.routes} pt)</td><td>${r.trains}${v.tr?'/'+v.tr:''}</td><td>${r.nR?comma(r.trains/r.nR):'–'}</td><td>${r.okN}/${r.nT} (${r.tP-r.tM>0?'+':''}${r.tP-r.tM})</td><td>${r.extra}</td><td>${r.trains?comma(r.total/r.trains):'–'}</td><td><b>${r.total}</b></td></tr>`).join('')}
+<table class="stack"><thead><tr><th>Speler</th><th>Routes</th><th>Wagons</th><th>Gem. lengte</th><th>Kaartjes</th>${hasSt()?'<th>Stations</th>':''}<th>Bonus</th><th>Pt/wagon</th><th>Totaal</th></tr></thead><tbody>
+${R.map(r=>`<tr><td>${esc(r.p.n)}</td><td>${r.nR} (${r.routes} pt)</td><td>${r.trains}${v.tr?'/'+v.tr:''}</td><td>${r.nR?comma(r.trains/r.nR):'–'}</td><td>${r.okN}/${r.nT} (${r.tP-r.tM>0?'+':''}${r.tP-r.tM})</td>${hasSt()?`<td>${r.stLeft} over (${r.st} pt)</td>`:''}<td>${r.bon}</td><td>${r.trains?comma(r.total/r.trains):'–'}</td><td><b>${r.total}</b></td></tr>`).join('')}
 </tbody></table>
 <h2>Opslaan</h2>
 <p class="mut">Bewaar deze uitslag in de historie op dit toestel.</p>
@@ -866,6 +883,10 @@ document.addEventListener('click',e=>{
   if(a=='bgdel'){try{localStorage.removeItem('ttr-bg')}catch(e){}bgImg=null;render();return;}
   if(a=='bsundo'){bs.taps.pop();bsDraw();render();return;}
   if(a=='bsno'){bs={...bs,mode:'',cv:null,img:null,taps:[],res:null,merged:null,msg:''};render();return;}
+  if(a=='bsq'||a=='bsqn'||a=='bsqb'){const ri=bs.q[bs.qi];if(a=='bsqb'){bs.qi=Math.max(0,bs.qi-1);render();return;}
+    if(a=='bsq'){const dbl=BSD.r[ri].d,p=S.players[i];if(i<0||!dbl)S.players.forEach(o=>{if(o!==p)o.e=o.e.filter(x=>x!=ri);});
+      if(p){if(dbl&&p.e.includes(ri))p.e=p.e.filter(x=>x!=ri);else if(!p.e.includes(ri)&&owners(ri).length<(dbl?2:1))p.e.push(ri);}}
+    if(a=='bsqn'||i<0||!BSD.r[ri].d){bs.done.add(ri);bs.qi++;}save();render();$('#bsc')?.closest('.card')?.scrollIntoView({block:'start'});return;}
   if(a=='bsre'){bs={...bs,mode:'tap',taps:[],res:null,msg:''};render();return;}
   switch(a){
     case 'view':S.view=b.dataset.v;top=true;break;
@@ -894,7 +915,6 @@ document.addEventListener('click',e=>{
     case 'new':reset();S.view='kies';top=true;break;
     case 'save':S.hist.push({d:today(),m:S.map,ps:results().map(r=>({n:r.p.n,t:r.total,ok:r.okN,k:r.nT}))});S.view='hist';top=true;break;
     case 'hdel':S.hist=[];break;
-    case 'bsok':{let k=0;for(const i of bs.sel){for(const c of bs.merged[i].p){const p=S.players.find(p=>p.c==c);if(p&&!p.e.includes(i)&&S.players.filter(o=>o.e.includes(i)).length<(BSD.r[i].d?2:1)){p.e.push(i);k++;}}}bs={...bs,mode:'',cv:null,img:null,taps:[],res:null,merged:null,msg:`${k} route(s) overgenomen. Controleer de kaart.`};break;}
   }
   save();render();
   if(focus)$(focus)?.focus();
@@ -907,7 +927,7 @@ document.addEventListener('change',e=>{
   if(t.id=='bsf2'&&t.files[0]){bsStart(t.files[0],'end');return;}
   if(t.id=='lsf'&&t.files[0]){bsStart(t.files[0],'live');return;}
   if(t.id=='bgf'&&t.files[0]){bsStart(t.files[0],'bg');return;}
-  if(c=='bss'){t.checked?bs.sel.add(+t.dataset.i):bs.sel.delete(+t.dataset.i);return;}
+  if(c=='pleft'){S.players[+t.dataset.i].left=t.value===''?null:Math.max(0,Math.round(+t.value));save();render();return;}
   if(!c)return;const P=S.players[S.cur];
   if(c=='pcol'){const k=+t.dataset.i,n=t.value.trim(),i=S.players.findIndex(p=>p.c==k);
     if(n){if(i>=0)S.players[i].n=n;else{S.players.push({...newP(0),n,c:k});S.players.sort((a,b)=>a.c-b.c);}}
