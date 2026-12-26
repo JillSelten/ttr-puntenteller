@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#f1f1f1);--mut:light-dark(#5d5d5d,#a9a9a9);--card:light-dark(#f2efea,#222120);--line:light-dark(#dcd8d0,#38352f);--sea:light-dark(#dfe9ef,#1b2429);--land:light-dark(#f4f0e6,#24221d);--red:#a3201a;--yel:#efb81b;--ok:light-dark(#1f7a3c,#5fcf86);--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#f1f1f1);--mut:light-dark(#5d5d5d,#a9a9a9);--card:light-dark(#f2efea,#222120);--line:light-dark(#dcd8d0,#38352f);--sea:light-dark(#bcd3df,#16232b);--land:light-dark(#ecdcb8,#3a3326);--coast:light-dark(#b89a6a,#5c4f38);--red:#a3201a;--yel:#efb81b;--ok:light-dark(#1f7a3c,#5fcf86);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -102,7 +102,7 @@ label{font-weight:600;display:block;margin:12px 0 4px}
 .map .rd{stroke:var(--mut);stroke-width:5;fill:none;opacity:.55}
 .map .hit{stroke:transparent;stroke-width:24;cursor:pointer}
 .map .ct{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.map text{fill:var(--ink);font:600 15px Barlow,sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.map text{fill:var(--ink);font:600 15px Barlow,sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .map .ln{font-size:12px;fill:var(--mut)}
 .list{display:grid;gap:6px;margin-top:8px}
 .list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 6px 6px 12px}
@@ -317,8 +317,8 @@ function sample(){
     p('Chris',2,[['Dieppe','Brest'],['Dieppe','Bruxelles'],['Amsterdam','Bruxelles'],['Amsterdam','Essen'],['Essen','Kobenhavn'],['Kobenhavn','Stockholm'],['Essen','Berlin'],['Berlin','Warszawa'],['Warszawa','Kyiv'],['Kyiv','Kharkov']],[['Frankfurt','Kobenhavn'],['Amsterdam','Wilno'],['Essen','Kyiv']],[])]};
 }
 let S,armed=null,memo=new Map(),q={rq:'',tq:'',vq:'',zq:''},rv=null,fit=false,AI=null,photos=[],ai={state:'',msg:'',id:null},note='',ROOM=null,peers={},wake=null;
-const APP='2.3';
-const LOG=[['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
+const APP='2.4';
+const LOG=[['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
 
 /* ---------- Licht/donker ---------- */
 const hostTheme=document.documentElement.dataset.theme;
@@ -488,6 +488,11 @@ ${cam.msg?`<p class="note" role="status">${esc(cam.msg)}</p>`:''}
 <label for="lsf" class="btn" style="display:inline-flex;align-items:center;margin:0">Foto voor tussenstand</label><input type="file" id="lsf" accept="image/*" capture="environment" hidden></div></div>`:''}
 <p class="small mut">${wake?'Het scherm blijft aan zolang dit scorebord open is.':'Tip: zet je scherm-time-out langer zodat het scorebord zichtbaar blijft.'}</p>`;};
 
+// Eigen getekende achtergrond: land rond de steden en de routes over land, zee eromheen (geen bordtekening van de uitgever).
+const SEA=new Set(['London Dieppe','London Amsterdam','Essen Kobenhavn','Roma Palermo','Brindisi Palermo','Palermo Smyrna','Brindisi Athina','Athina Smyrna','Constantinople Sevastopol','Sevastopol Erzurum','Sevastopol Sochi','Bucuresti Sevastopol','Rostov Sevastopol','Smyrna Constantinople','Marseille Roma','Marseille Barcelona','Kobenhavn Stockholm','Stockholm Petrograd','Danzig Riga','Edinburgh London']);
+const LAND=(()=>{const pts=Object.values(XY),rd=ER.filter(([a,b])=>!SEA.has(a+' '+b)).map(([a,b])=>`M${XY[a]}L${XY[b]}`).join(''),
+  uk=['Edinburgh','London'].map(c=>XY[c]),blob=(r,w)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')+`<path d="${rd}M${uk[0]}L${uk[1]}" stroke-width="${w}" fill="none"/>`;
+  return `<g fill="var(--coast)" stroke="var(--coast)" stroke-linecap="round">${blob(40,74)}</g><g fill="var(--land)" stroke="var(--land)" stroke-linecap="round">${blob(36,66)}</g>`;})();
 function boardSvg(P,ro){
   const own=(i)=>S.players.filter(p=>p.e.includes(i));
   const lines=ER.map(([a,b,l],i)=>{const[x1,y1]=XY[a],[x2,y2]=XY[b],d=Math.hypot(x2-x1,y2-y1),dash=`${Math.max(4,d/l-4)} 4`,O=own(i),nx=-(y2-y1)/d*4,ny=(x2-x1)/d*4;
@@ -496,7 +501,7 @@ function boardSvg(P,ro){
     return drawn+mid+(ro?'':`<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-a="edge" data-i="${i}"><title>${cn(a)} – ${cn(b)} (${l})</title></line>`);}).join('');
   const sts=S.players.flatMap(p=>p.sc.map(c=>{const[x,y]=XY[c];return `<path d="M${x-9} ${y-6}l9-9 9 9v10h-18z" fill="${col(p)}" stroke="#fff" stroke-width="1.5"/>`;}));
   const cities=Object.keys(CITY).map(c=>{const[x,y]=XY[c];return `<circle class="ct" cx="${x}" cy="${y}" r="5"/><text x="${x+8}" y="${y-7}">${cn(c)}</text>`;}).join('');
-  return `<svg viewBox="0 0 1100 660" ${fit?'width="100%"':'width="1100" height="660"'} role="img" aria-label="Kaart van het Europa-bord met geclaimde routes"><rect width="1100" height="660" fill="var(--sea)"/>${lines}${sts.join('')}${cities}</svg>`;
+  return `<svg viewBox="0 0 1100 660" ${fit?'width="100%"':'width="1100" height="660"'} role="img" aria-label="Kaart van het Europa-bord met geclaimde routes"><rect width="1100" height="660" fill="var(--sea)"/>${LAND}${lines}${sts.join('')}${cities}</svg>`;
 }
 
 W.tel=()=>{const v=ver(),P=S.players[S.cur],c=calc(P),cl=col(P),over=v.tr&&c.trains>v.tr;
