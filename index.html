@@ -326,8 +326,8 @@ function sample(){
     p('Chris',2,[['Dieppe','Brest'],['Dieppe','Bruxelles'],['Amsterdam','Bruxelles'],['Amsterdam','Essen'],['Essen','Kobenhavn'],['Kobenhavn','Stockholm'],['Essen','Berlin'],['Berlin','Warszawa'],['Warszawa','Kyiv'],['Kyiv','Kharkov']],[['Frankfurt','Kobenhavn'],['Amsterdam','Wilno'],['Essen','Kyiv']],[])]};
 }
 let S,armed=null,memo=new Map(),q={rq:'',tq:'',vq:'',zq:''},rv=null,fit=false,note='',ROOM=null,peers={},wake=null;
-const APP='2.9';
-const LOG=[['2.9','Bord scannen vult nu zelf de routes in die de app zeker ziet. Waar trein en spoor bijna dezelfde kleur hebben, stelt de app een korte vraag met een uitvergrote foto. Nieuw: tel per speler de treinen die over zijn, dan controleert de app of de telling klopt. In de uitslag staan stations en de langste route nu apart.'],['2.8','Bord scannen: de app zoekt zelf de steden op je foto, dus goed getikte hoeken worden niet meer geweigerd. Je eindfoto wordt rechtgetrokken en is daarna de kaart bij Tellen: tik per speler de routes aan die je op je foto ziet. Voorstellen van de app staan nooit vanzelf aangevinkt. Nieuw: een filmpje van het bord kan ook; de app kiest het scherpste beeld.'],['2.7','Updates zonder nieuwe app: Instellingen → Zoek naar updates haalt de nieuwste versie op en je spellen blijven bewaard. De kaart van Europa ligt nu precies zoals het echte bord, en je kunt een foto van je eigen bord als achtergrond kiezen (Instellingen → Kaart van Europa).'],['2.6','Bord scannen werkt nu zonder internet en zonder AI: foto maken, 4 hoeken aantikken, klaar. Ook de meekijkende camera werkt offline. Versie herkennen via een foto is eruit; je kiest je versie zelf.'],['2.5','Nieuwe startpagina, menu Instellingen met licht/donker en een knop om updates te zoeken, rustiger navigatie.'],['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
+const APP='3.0';
+const LOG=[['3.0','Betrouwbaarheidsscore bij het scannen van het bord. Is die geen 100%, dan vraagt de app om nog een foto vanaf een andere kant van de tafel en voegt hij de foto\'s samen: een trein die van opzij over een lege route leunt, zie je vanaf een andere kant niet meer. Ook beter: de app vindt het bord als een hoek net buiten de foto valt, of als het bord gedraaid ligt, en ziet zwarte verf niet meer aan voor blauwe treinen.'],['2.9','Bord scannen vult nu zelf de routes in die de app zeker ziet. Waar trein en spoor bijna dezelfde kleur hebben, stelt de app een korte vraag met een uitvergrote foto. Nieuw: tel per speler de treinen die over zijn, dan controleert de app of de telling klopt. In de uitslag staan stations en de langste route nu apart.'],['2.8','Bord scannen: de app zoekt zelf de steden op je foto, dus goed getikte hoeken worden niet meer geweigerd. Je eindfoto wordt rechtgetrokken en is daarna de kaart bij Tellen: tik per speler de routes aan die je op je foto ziet. Voorstellen van de app staan nooit vanzelf aangevinkt. Nieuw: een filmpje van het bord kan ook; de app kiest het scherpste beeld.'],['2.7','Updates zonder nieuwe app: Instellingen → Zoek naar updates haalt de nieuwste versie op en je spellen blijven bewaard. De kaart van Europa ligt nu precies zoals het echte bord, en je kunt een foto van je eigen bord als achtergrond kiezen (Instellingen → Kaart van Europa).'],['2.6','Bord scannen werkt nu zonder internet en zonder AI: foto maken, 4 hoeken aantikken, klaar. Ook de meekijkende camera werkt offline. Versie herkennen via een foto is eruit; je kiest je versie zelf.'],['2.5','Nieuwe startpagina, menu Instellingen met licht/donker en een knop om updates te zoeken, rustiger navigatie.'],['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
 
 /* ---------- Licht/donker ---------- */
 const hostTheme=document.documentElement.dataset.theme;
@@ -410,10 +410,11 @@ function scan(img,taps,D,cols,opt={}){
  // order taps clockwise, try 4 rotations
  const cx=taps.reduce((s,p)=>s+p[0],0)/4,cy=taps.reduce((s,p)=>s+p[1],0)/4,T=taps.slice().sort((p,q)=>Math.atan2(p[1]-cy,p[0]-cx)-Math.atan2(q[1]-cy,q[0]-cx));
  let best=null;for(let r=0;r<4;r++){const C=[0,1,2,3].map(k=>T[(k+r)%4]),H=homog(CAN,C),f=fit(H,D.bg,.6);if(f&&(!best||f.score<best.f.score))best={C,f};}
+ if(D.ct){let bc=-1;for(let r=0;r<4;r++){const C=[0,1,2,3].map(k=>T[(k+r)%4]),H=homog(CAN,C),m=cityMatch(H),n=m?m.use.length:0;if(n>bc){bc=n;best={C,f:best&&best.f,r0:m};}}if(bc<12)return{err:'Ik vind de steden op de foto niet goed terug.'};}
  if(!best)return{err:'Het bord is niet goed in beeld.'};
  let C=best.C.map(p=>p.slice());const unit=Math.max(W,Hh)/1600,TR=+(opt.trim||.7);let M,q0=null;
  if(D.ct){ // lock the board onto the city discs found in the photo: corrects imprecise taps, lens distortion and a board that is not flat
-  const al=cityAlign(homog(CAN,C));if(!al)return{err:'Ik vind de steden op de foto niet goed terug.'};M=al.M;q0=al;
+  const H00=homog(CAN,C);H00.r0=best.r0;const al=cityAlign(H00);if(!al)return{err:'Ik vind de steden op de foto niet goed terug.'};M=al.M;q0=al;
  }else{ // old: refine corners by coordinate descent
   if(!opt.noRefine)for(const[st,bx]of[[16,3],[8,2],[4,1],[2,0],[1,0]]){let cur=fit(homog(CAN,C),ctrl,TR,bx).score;for(let it=0;it<8;it++){let imp=false;for(let k=0;k<4;k++)for(let ax=0;ax<2;ax++)for(const sg of[-1,1]){const C2=C.map(p=>p.slice());C2[k][ax]+=sg*st*unit;const f=fit(homog(CAN,C2),ctrl,TR,bx);if(f&&f.score<cur-1e-6){cur=f.score;C=C2;imp=true;}}if(!imp)break;}}
   const H0=homog(CAN,C);M=(x,y)=>ap(H0,x,y);}
@@ -437,11 +438,13 @@ function scan(img,taps,D,cols,opt={}){
  const share=(S,bs)=>{const cnt=cols.map(()=>0);let n=0;for(const q of S){if(!bs.includes(q.b))continue;n++;const[i,bd]=near(q.oR);if(bd<Math.min(q.d*.75,70))cnt[i]++;}return Math.max(...cnt)/(n||1);};
  const out=per.map((r0,ri)=>{const dbl=D.r[ri].d,nc=r0.nc;const ln=dbl?[[1,2,3],[nc-4,nc-3,nc-2]]:[[2,3,4]];let r=r0,bv=-1;for(const c of r0.all){const v=ln.reduce((t,bs)=>t+share(c.S,bs),0)-Math.abs(c.sh)*.004;if(v>bv){bv=v;r=c;}}
   const lanes=dbl?[[1,2,3],[nc-4,nc-3,nc-2]]:[[2,3,4]];
-  const L=lanes.map(bs=>{const cnt=cols.map(()=>0);let n=0;for(const q of r.S){if(!bs.includes(q.b))continue;n++;const[i,bd]=near(q.oR);if(bd<Math.min(q.d*.75,70))cnt[i]++;}
-   const o=cnt.map((v,i)=>[v/(n||1),i]).sort((x,y)=>y[0]-x[0]);return{n,top:o[0],sec:o[1]||[0,0],all:o};});
+  const L=lanes.map((bs,k)=>{const cnt=cols.map(()=>0),half=cols.map(()=>[0,0]),hn=[0,0];let n=0;for(const q of r.S){if(!bs.includes(q.b))continue;n++;const h=q.a<r.nr/2?0:1;hn[h]++;const[i,bd]=near(q.oR);if(bd<Math.min(q.d*.75,70)){cnt[i]++;half[i][h]++;}}
+   const hmin=cnt.map((_,i)=>Math.min(half[i][0]/(hn[0]||1),half[i][1]/(hn[1]||1))),nb=nearOther(ri,k,r.sh);
+   const o=cnt.map((v,i)=>[v/(n||1),i]).sort((x,y)=>y[0]-x[0]);const ti=o[0][1];let s6=0;for(const c of r0.all){if(Math.abs(c.sh)>6)continue;let m=0,t=0;for(const q of c.S){if(!bs.includes(q.b))continue;t++;const[i,bd]=near(q.oR);if(i==ti&&bd<Math.min(q.d*.75,70))m++;}s6=Math.max(s6,m/(t||1));}
+   return{n,vis:n/((r.nr*bs.length)||1),top:o[0],sec:o[1]||[0,0],all:o,hmin:hmin[ti],nb,s6};});
   // printed colour of each lane (D.pc): where it looks like a player's trains, the app never decides itself
-  const SIM=['ro','b','e','y','z','p'],pcs=(D.pc&&D.pc[ri])||'',simL=L.map((l,k)=>cols.map((c,i)=>SIM[c]&&SIM[c].includes(pcs[k]||pcs[0])?i:-1).filter(i=>i>=0));
-  const lab=(l,k)=>{const sim=simL[k];if(l.top[0]>=(opt.on||.25)&&l.sec[0]<.12)return sim.includes(l.top[1])?'?':'pl';if(l.top[0]<.12)return sim.length?'?':'leeg';return'?';};
+  const SIM=['ro','bz','e','y','zb','p'],pcs=(D.pc&&D.pc[ri])||'',simL=L.map((l,k)=>cols.map((c,i)=>SIM[c]&&SIM[c].includes(pcs[k]||pcs[0])?i:-1).filter(i=>i>=0));
+  const lab=(l,k)=>{const sim=simL[k];if(l.vis<.9)return'?';if(l.top[0]>=(opt.on||.25)&&l.sec[0]<.12)return sim.includes(l.top[1])||l.hmin<.12||l.nb>.3||l.s6<.25?'?':'pl';if(l.top[0]<.12)return sim.length?'?':'leeg';return'?';};
   const ls=L.map(lab);let st,p=[];
   if(ls.includes('?')){st='twijfel';p=L.filter(l=>l.top[0]>=.25).map(l=>cols[l.top[1]]);}
   else if(ls.every(x=>x=='leeg')){st='leeg';}
@@ -449,24 +452,29 @@ function scan(img,taps,D,cols,opt={}){
   return{i:ri,st,p,sim:simL.some(x=>x.length),sh:r.sh,cov:Math.round(L[0].top[0]*100),lanes:L.map(l=>l.all.map(([v,i])=>cols[i]+':'+Math.round(v*100)).join(' '))};});
  return{C,map:M,cities:q0&&q0.inl,q:Math.round(Fb.med),tau:Math.round(tau),pro:pro.map(p=>p.map(Math.round)),routes:out};
 
+ function nearOther(ri,k,sh){const G=D._grid||(D._grid=(()=>{const g=new Map();R.forEach((rr,rj)=>rr.forEach(row=>{const nc=row.length,cs=D.r[rj].d?[2,nc-3]:[nc>>1];cs.forEach(b=>{const[x,y]=row[b],key=Math.floor(x/8)+","+Math.floor(y/8);(g.get(key)||g.set(key,[]).get(key)).push([x,y,rj]);});}));return g;})());
+  const rr=R[ri];let n=0,hit=0;for(const row of rr){const nc=row.length,b=D.r[ri].d?(k?nc-3:2):nc>>1,[x0,y0]=row[0],[x1,y1]=row[nc-1],l=Math.hypot(x1-x0,y1-y0)||1,x=row[b][0]+(x1-x0)/l*sh,y=row[b][1]+(y1-y0)/l*sh;n++;let f=false;for(let gx=-1;gx<=1&&!f;gx++)for(let gy=-1;gy<=1&&!f;gy++)for(const[px2,py2,rj]of G.get((Math.floor(x/8)+gx)+","+(Math.floor(y/8)+gy))||[])if(rj!=ri&&Math.hypot(px2-x,py2-y)<7){f=true;break;}if(f)hit++;}return hit/(n||1);}
  function bil(x,y){const x0=Math.floor(x),y0=Math.floor(y);if(x0<0||y0<0||x0>=W-1||y0>=Hh-1)return null;const fx=x-x0,fy=y-y0,i=(y0*W+x0)*4,j=i+W*4,d=img.data,o=[0,0,0];
   for(let c=0;c<3;c++)o[c]=d[i+c]*(1-fx)*(1-fy)+d[i+4+c]*fx*(1-fy)+d[j+c]*(1-fx)*fy+d[j+4+c]*fx*fy;return o;}
+ function cityMatch(H){const h=H.slice();h.coarse=1;return cityAlign(h);}
  function cityAlign(H0){
   const R=12,NN=25,KX=[],KY=[];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=121){KX.push(i+R);KY.push(j+R);}
   const nm=KX.length,tz=[0,1,2].map(ch=>{const v=KX.map((x,k)=>D.ct[(KY[k]*NN+x)*3+ch]),m=v.reduce((a,b)=>a+b,0)/nm,z=v.map(t=>t-m),n=Math.sqrt(z.reduce((a,b)=>a+b*b,0))||1;return z.map(t=>t/n);});
   const cities=Object.values(D.city),px1=Math.hypot(...[0,1].map(k=>ap(H0,CAN[1][0],0)[k]-ap(H0,0,0)[k]))/CAN[1][0];
-  function match(Hm,rad,step){return cities.map(([cx,cy])=>{const S=2*(rad+R)+1,G=new Float32Array(S*S*3);
-    for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=ap(Hm,cx-rad-R+i,cy-rad-R+j),v=bil(q[0],q[1]);if(!v)return{c:[cx,cy],n:-1};G[(j*S+i)*3]=v[0];G[(j*S+i)*3+1]=v[1];G[(j*S+i)*3+2]=v[2];}
+  function match(Hm,rad,step){const P=typeof Hm=="function"?Hm:(x,y)=>ap(Hm,x,y);return cities.map(([cx,cy])=>{const S=2*(rad+R)+1,G=new Float32Array(S*S*3);
+    for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=P(cx-rad-R+i,cy-rad-R+j),v=bil(q[0],q[1]);if(!v)return{c:[cx,cy],n:-1};G[(j*S+i)*3]=v[0];G[(j*S+i)*3+1]=v[1];G[(j*S+i)*3+2]=v[2];}
     const at=(u,v)=>{let tot=0;for(let ch=0;ch<3;ch++){let m=0;for(let k=0;k<nm;k++)m+=G[((KY[k]+v+rad)*S+KX[k]+u+rad)*3+ch];m/=nm;let sxy=0,syy=0;for(let k=0;k<nm;k++){const t=G[((KY[k]+v+rad)*S+KX[k]+u+rad)*3+ch]-m;sxy+=t*tz[ch][k];syy+=t*t;}tot+=sxy/(Math.sqrt(syy)||1);}return tot/3;};
     let bs={n:-2,u:0,v:0};for(let v=-rad;v<=rad;v+=step)for(let u=-rad;u<=rad;u+=step){const n=at(u,v);if(n>bs.n)bs={n,u,v};}
     if(step>1){const b0=bs;for(let v=Math.max(-rad,b0.v-step+1);v<=Math.min(rad,b0.v+step-1);v++)for(let u=Math.max(-rad,b0.u-step+1);u<=Math.min(rad,b0.u+step-1);u++){const n=at(u,v);if(n>bs.n)bs={n,u,v};}}
-    return{c:[cx,cy],n:bs.n,u:bs.u,v:bs.v,p:ap(Hm,cx+bs.u,cy+bs.v)};});}
+    return{c:[cx,cy],n:bs.n,u:bs.u,v:bs.v,p:P(cx+bs.u,cy+bs.v)};});}
   function robust(ms){let use=ms.filter(m=>m.n>.5),Hn=null,res=[];if(use.length<12)return null;
    for(let it=0;it<5;it++){Hn=homogN(use.map(m=>m.c),use.map(m=>m.p));res=ms.map(m=>m.p?Math.hypot(...[0,1].map(k=>ap(Hn,...m.c)[k]-m.p[k])):1e9);
     const rs=use.map(m=>res[ms.indexOf(m)]).sort((a,b)=>a-b),thr=Math.max(2*px1,2.5*rs[rs.length>>1]);use=ms.filter((m,i)=>m.n>.5&&res[i]<=thr);if(use.length<12)return null;}
    return{H:Hn,use,res};}
-  const r1=robust(match(H0,30,2));if(!r1)return null;
-  const m2=match(r1.H,6,1),r2=robust(m2);if(!r2)return null;
+  if(H0.coarse)return robust(match(H0,60,4));
+  const field=r=>{const E=r.use.map(m=>{const q=ap(r.H,...m.c);return[m.c[0],m.c[1],m.p[0]-q[0],m.p[1]-q[1]];});return(x,y)=>{const q=ap(r.H,x,y);let sx=0,sy=0,sw=.25;for(const[cx,cy,dx,dy]of E){const w=Math.exp(-((x-cx)**2+(y-cy)**2)/16200);sx+=w*dx;sy+=w*dy;sw+=w;}return[q[0]+sx/sw,q[1]+sy/sw];};};
+  const r0=H0.r0||robust(match(H0,60,4));if(!r0)return null;const r1=robust(match(field(r0),14,2));if(!r1)return null;
+  const m2=match(field(r1),5,1),r2=robust(m2);if(!r2)return null;
   // small local corrections around each found city (board not flat, lens): weighted residual field
   const E=r2.use.map(m=>{const q=ap(r2.H,...m.c);return[m.c[0],m.c[1],m.p[0]-q[0],m.p[1]-q[1]];}),S2=2*90*90,H2=r2.H;
   const Mf=(x,y)=>{const q=ap(H2,x,y);let sx=0,sy=0,sw=.25;for(const[cx,cy,dx,dy]of E){const w=Math.exp(-((x-cx)**2+(y-cy)**2)/S2);sx+=w*dx;sy+=w*dy;sw+=w;}return[q[0]+sx/sw,q[1]+sy/sw];};
@@ -483,7 +491,8 @@ return{scan,PROTO};})();
 // Werkt zo: je tikt de 4 hoeken van het bord aan, de app legt zijn opgemeten bord eroverheen en kijkt per route of de kleur van het lege bord veranderd is door treintjes.
 let est=null,cam={stream:null,timer:null,busy:false,msg:'',taps:null,size:null};const camVideo=document.createElement('video');camVideo.muted=true;camVideo.playsInline=true;camVideo.setAttribute('playsinline','');camVideo.style.cssText='width:100%;max-height:40vh;border-radius:10px;background:#000;margin:8px 0;object-fit:cover';
 const snapshot=()=>({ttr:1,t:Math.max(S.ts||0,est?.t||0),map:S.map,ps:results().map(r=>({n:r.p.n,c:r.p.c,total:r.total})),...(est?{est}:{})});
-let bs={mode:'',purpose:'',cv:null,img:null,taps:[],msg:'',res:null,merged:null,done:new Set(),q:[],qi:0,n:0};
+let bs={mode:'',purpose:'',cv:null,img:null,taps:[],msg:'',res:null,merged:null,photos:[],auto:{},man:new Set(),ask:false,q:[],qi:0};
+const bsReset=()=>{bs.merged=null;bs.photos=[];bs.auto={};bs.man=new Set();bs.ask=false;bs.q=[];bs.qi=0;};
 const bsCols=()=>S.players.map(p=>p.c).filter(c=>c<SCAN.PROTO.length);
 async function loadImg(src){const im=src instanceof HTMLVideoElement?src:await new Promise((ok,no)=>{const u=URL.createObjectURL(src),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u;});
   const w0=im.videoWidth||im.naturalWidth,h0=im.videoHeight||im.naturalHeight,s=Math.min(1,1600/Math.max(w0,h0)),cv=document.createElement('canvas');cv.width=Math.round(w0*s);cv.height=Math.round(h0*s);const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,cv.width,cv.height);return{cv,img:g.getImageData(0,0,cv.width,cv.height)};}
@@ -497,28 +506,40 @@ async function loadVid(file){const u=URL.createObjectURL(file),v=document.create
     if(e>best){best=e;bt=t;}}
    v.currentTime=bt;await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,3000);});return await loadImg(v);}finally{URL.revokeObjectURL(u);}}
 async function bsStart(file,purpose){try{const{cv,img}=await(/^video\//.test(file.type||'')?loadVid(file):loadImg(file));bs={...bs,mode:'tap',purpose,cv,img,taps:[],res:null,msg:''};}catch(e){bs.msg='Deze foto of dit filmpje kon niet worden geopend. Probeer een andere.';}render();$('#bsc')?.scrollIntoView({block:'start'});}
-function bsDraw(){const el=$('#bsc');if(!el||!bs.cv)return;el.width=bs.cv.width;el.height=bs.cv.height;const g=el.getContext('2d'),u=bs.cv.width/600;g.drawImage(bs.cv,0,0);
+// grijze rand om de foto: valt een hoek van het bord buiten de foto, dan tik je hem daar aan
+const bsPad=()=>bs.cv?Math.round(.1*Math.max(bs.cv.width,bs.cv.height)):0;
+function bsDraw(){const el=$('#bsc');if(!el||!bs.cv)return;const P=bsPad();el.width=bs.cv.width+2*P;el.height=bs.cv.height+2*P;const g=el.getContext('2d'),u=bs.cv.width/600;g.fillStyle='#555';g.fillRect(0,0,el.width,el.height);g.translate(P,P);g.drawImage(bs.cv,0,0);
   if(bs.res){const H=SC.homog(SC.CAN,bs.res.C),MP=bs.res.map||((x,y)=>SC.ap(H,x,y));BSD.r.forEach((r,i)=>{const m=bs.merged?.[i]||{st:'leeg'};g.beginPath();r.P.forEach(([x,y],k)=>{const[a,b]=MP(x,y);k?g.lineTo(a,b):g.moveTo(a,b);});
     if(m.st=='zeker'){g.setLineDash([]);g.lineWidth=7*u;g.strokeStyle='#fff';g.stroke();g.lineWidth=4*u;g.strokeStyle=COLORS[m.p[0]]?.[1]||'#fff';g.stroke();}
     else if(m.st=='twijfel'){g.setLineDash([6*u,5*u]);g.lineWidth=4*u;g.strokeStyle='#ff8a00';g.stroke();}
     else{g.setLineDash([]);g.lineWidth=1.2*u;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();}});g.setLineDash([]);}
   bs.taps.forEach(([x,y],k)=>{g.beginPath();g.arc(x,y,9*u,0,7);g.fillStyle='#a3201a';g.fill();g.lineWidth=3*u;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font=`bold ${12*u}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(k+1,x,y);});}
-function bsMerge(prev,res){const out=res.routes.map(r=>({st:r.st,p:r.p}));if(!prev)return out;return out.map((m,i)=>{const a=prev[i];
-  if(a.st=='zeker'&&m.st=='zeker')return JSON.stringify(a.p)==JSON.stringify(m.p)?a:{st:'twijfel',p:a.p};
-  if(a.st=='zeker')return a;if(m.st=='zeker')return m;if(a.st=='leeg'||m.st=='leeg')return{st:'leeg',p:[]};return m;});}
-function bsRun(){bs.mode='busy';bs.msg='Bezig met lezen van het bord… dit duurt een paar seconden.';render();
+// Meerdere foto's: een route telt alleen als geen enkele foto iets anders zegt. Een trein die van opzij over een lege route leunt, zie je vanaf een andere kant niet meer.
+function bsFuse(list){const key=x=>x.st=='leeg'?'':x.p.slice().sort().join();return list[0].map((_,i)=>{const d=list.map(r=>r[i]).filter(x=>x.st!='twijfel');
+  const guess=[...new Set(list.flatMap(r=>r[i].p||[]))];if(!d.length||d.some(x=>key(x)!=key(d[0])))return{st:'twijfel',p:guess};return{st:d[0].st,p:d[0].p.slice()};});}
+const bsScore=()=>bs.merged?Math.floor(bs.merged.filter((m,i)=>m.st!='twijfel'||bs.man.has(i)).length/bs.merged.length*100):0;
+function bsRun(){bs.mode='busy';bs.msg='Bezig met lezen van het bord… dit kan 10 tot 20 seconden duren.';render();
   setTimeout(()=>{let r;try{r=SCAN.scan(bs.img,bs.taps,BSD,bsCols(),{alignOnly:bs.purpose=='bg'});}catch(e){r={err:'Lezen lukte niet.'};}
     if(r.err){bs.mode='tap';bs.taps=[];bs.msg=r.err+' Tik de 4 hoeken nog eens. Lukt het niet, maak dan een nieuwe foto: het hele bord in beeld, recht van boven, zonder felle lamp of schaduw over het bord.';render();return;}
     if(bs.purpose=='bg'){bgSave(r);return;}
     if(bs.purpose=='live'){cam.taps=r.C;cam.size=[bs.img.width,bs.img.height];setEst(r);bs={...bs,mode:'',cv:null,img:null,taps:[],res:null};render();return;}
-    if(!bs.merged)bs.done=new Set();bs.res=r;bs.n++;bs.merged=bsMerge(bs.merged,r);bs.mode='res';const k=bsAuto();save();
+    bs.res=r;bs.photos.push(r.routes.map(x=>({st:x.st,p:x.p})));bs.merged=bsFuse(bs.photos);bs.mode='res';bs.ask=false;const k=bsAuto();save();
     try{endImg=rectify(r.map,bs.img);try{localStorage.setItem('ttr-endbg',endImg)}catch(e){}}catch(e){}
-    bs.msg=`Ik heb ${k} route${k==1?'':'s'} zelf ingevuld.`+(bs.q.length?` Bij ${bs.q.length} route${bs.q.length==1?'':'s'} weet ik het niet zeker, omdat de treinen daar op een spoor van bijna dezelfde kleur staan of slecht te zien zijn. Die vraag ik hieronder een voor een.`:'')+' Tel daarna per speler de treinen die over zijn: dan controleert de app of alles klopt.';
+    const np=bs.photos.length;bs.msg=`Foto ${np} gelezen. ${k} route${k==1?' staat':'s staan'} nu op de kaart.`;
     render();},60);}
 const owners=i=>S.players.filter(p=>p.e.includes(i));
 // Zeker = van een speler en duidelijk anders van kleur dan het spoor: meteen invullen. Twijfel = vragen.
-function bsAuto(){let k=0;bs.merged.forEach((m,i)=>{if(m.st!='zeker'||bs.done.has(i))return;for(const c of m.p){const p=S.players.find(p=>p.c==c);if(p&&!p.e.includes(i)&&owners(i).length<(BSD.r[i].d?2:1)){p.e.push(i);k++;}}bs.done.add(i);});
-  bs.q=bs.merged.map((m,i)=>i).filter(i=>bs.merged[i].st=='twijfel'&&!bs.done.has(i));bs.qi=0;return k;}
+// Wat de foto's samen zeker zien, zet de app zelf op de kaart. Zegt een nieuwe foto iets anders, dan haalt hij zijn eigen invulling weer weg en wordt het een vraag.
+function bsAuto(){let k=0;bs.merged.forEach((m,i)=>{if(bs.man.has(i))return;const prev=bs.auto[i];
+  if(prev){prev.forEach(c=>{const p=S.players.find(p=>p.c==c);if(p)p.e=p.e.filter(x=>x!=i);});delete bs.auto[i];}
+  if(m.st!='zeker')return;const put=[];for(const c of m.p){const p=S.players.find(p=>p.c==c);if(p&&!p.e.includes(i)&&owners(i).length<(BSD.r[i].d?2:1)){p.e.push(i);put.push(c);}}if(put.length){bs.auto[i]=put;k++;}});
+  bs.q=bs.merged.map((m,i)=>i).filter(i=>bs.merged[i].st=='twijfel'&&!bs.man.has(i));bs.qi=0;return k;}
+function bsRel(){const sc=bsScore(),np=bs.photos.length,left=bs.q.length-bs.qi;const bar=`<div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0" role="img" aria-label="Betrouwbaarheid ${sc} procent"><div style="height:100%;width:${sc}%;background:${sc==100?'#2e7d32':sc>=80?'#c98a00':'#c0392b'}"></div></div>`;
+  if(sc==100)return `<h4 style="margin:10px 0 0">Betrouwbaarheid: 100%</h4>${bar}<p class="small mut">Alle 90 routes zijn zeker. Tel nog wel per speler de treinen die over zijn, als laatste controle.</p>`;
+  const n=bs.merged.filter((m,i)=>m.st!='twijfel'||bs.man.has(i)).length;
+  return `<h4 style="margin:10px 0 0">Betrouwbaarheid: ${sc}%</h4>${bar}<p class="small mut">${n} van de 90 routes zijn zeker. Bij ${left} route${left==1?'':'s'} weet ik het nog niet zeker: daar staat bijvoorbeeld een trein op een spoor van bijna dezelfde kleur, of leunt een trein van opzij over een route heen.</p>
+<p class="small"><b>${np<4?'Maak nog een foto van een andere kant van de tafel.':'Meer foto\'s helpen hier weinig meer.'}</b> ${np<4?'Ga aan een andere kant staan dan bij de vorige foto, houd het hele bord in beeld en tik weer de 4 hoeken. Elke foto erbij maakt meer routes zeker. Je kunt de rest ook zelf beantwoorden.':'Beantwoord de laatste routes zelf: per route zie je een uitvergrote foto.'}</p>
+<div class="row"><label for="bsf2" class="btn${np<4?' pri':''}" style="display:inline-flex;align-items:center;margin:0">Nog een foto van een andere kant</label><button class="btn${np<4?'':' pri'}" data-a="bsask">Zelf beantwoorden (${left})</button></div>`;}
 function bsQ(i,k,n){const r=BSD.r[i],xs=r.P.map(p=>p[0]),ys=r.P.map(p=>p[1]),pad=50,x0=Math.max(0,Math.min(...xs)-pad),y0=Math.max(0,Math.min(...ys)-pad),w=Math.min(1200,Math.max(...xs)+pad)-x0,h=Math.min(800,Math.max(...ys)+pad)-y0,own=owners(i),dbl=r.d,pts=r.P.map(p=>p.join(',')).join(' ');
   return `<div class="card" style="margin:12px 0"><h4 style="margin:0 0 6px">Vraag ${k+1} van ${n}: ${cn(ER[i][0])} – ${cn(ER[i][1])} (${ER[i][2]})${dbl?' · dubbele route':''}</h4>
 <svg viewBox="${x0} ${y0} ${w} ${h}" style="width:100%;max-height:45vh;border-radius:10px;display:block;background:#000" role="img" aria-label="Uitvergrote foto van deze route"><defs><mask id="bsm"><rect width="1200" height="800" fill="#fff"/><polyline points="${pts}" fill="none" stroke="#000" stroke-width="${dbl?56:34}" stroke-linejoin="round" stroke-linecap="round"/></mask></defs><image href="${endImg||''}" width="1200" height="800"/><rect width="1200" height="800" fill="#000" fill-opacity=".6" mask="url(#bsm)"/></svg>
@@ -554,17 +575,17 @@ function liveSrc(){const mine=snapshot(),best=Object.values(peers).filter(p=>p&&
 function share(){try{ROOM?.presence(snapshot())}catch(e){}}
 const bsCard=(purpose)=>{const live=purpose=='live';if(bs.mode&&bs.purpose==purpose){
   return `<div class="card"><h3 style="margin-top:0">${bs.mode=='res'?'Gelezen van het bord':'Tik de 4 hoeken van het bord'}</h3>
-${bs.mode=='tap'?`<p class="small mut">Tik op de 4 buitenste hoekpunten van het speelbord (${bs.taps.length} van 4). Volgorde maakt niet uit.</p>`:''}
+${bs.mode=='tap'?`<p class="small mut">Tik op de 4 buitenste hoekpunten van het speelbord (${bs.taps.length} van 4). Volgorde maakt niet uit. Valt een hoek net buiten de foto? Tik dan in de grijze rand, op de plek waar die hoek zou zitten.</p>`:''}
 ${bs.msg?`<p class="note" role="status">${esc(bs.msg)}</p>`:''}
 <canvas id="bsc" style="width:100%;height:auto;border-radius:10px;touch-action:manipulation;display:block;background:#000"${bs.mode=='tap'?' data-a="bstap"':''} aria-label="Foto van het bord"></canvas>
 ${bs.mode=='res'?`<p class="small mut">Op de foto: gekleurde lijn = zelf ingevuld, oranje stippel = vraag, dunne witte lijn = leeg. Liggen de lijnen naast de sporen, tik dan op "Hoeken opnieuw".</p>
-${bs.q?.[bs.qi]!=null?bsQ(bs.q[bs.qi],bs.qi,bs.q.length):bs.q?.length?'<p class="note">Alle vragen beantwoord. De routes staan nu op de kaart hieronder.</p>':''}
+${bs.ask&&bs.q?.[bs.qi]!=null?bsQ(bs.q[bs.qi],bs.qi,bs.q.length):bsRel()}
 ${bs.q?.[bs.qi]==null?bsCheck():''}
-<div class="row"><label for="bsf2" class="btn" style="display:inline-flex;align-items:center;margin:0">Extra foto</label><input type="file" id="bsf2" accept="image/*" capture="environment" hidden><button class="btn" data-a="bsre">Hoeken opnieuw</button><button class="btn" data-a="bsno">Stoppen</button></div>`
+<input type="file" id="bsf2" accept="image/*" capture="environment" hidden><div class="row"><button class="btn" data-a="bsre">Hoeken opnieuw</button><button class="btn" data-a="bsno">Stoppen</button></div>`
 :`<div class="row">${bs.taps.length?'<button class="btn" data-a="bsundo">Laatste tik ongedaan</button>':''}<button class="btn" data-a="bsno">Annuleren</button></div>`}</div>`;}
   if(live)return '';
   return `<div class="card"><h3 style="margin-top:0">Bord scannen met een foto</h3>
-<p class="small mut">Werkt zonder internet. Maak aan het eind een foto of filmpje van het hele bord, liefst recht van boven en zonder felle lamp of schaduw. Tik daarna de 4 hoeken aan. De app vult zelf in wat hij zeker ziet en vraagt je alleen naar routes waar hij twijfelt. Tel tot slot per speler de treinen die over zijn: dan weet je zeker dat de telling klopt.</p>
+<p class="small mut">Werkt zonder internet. Maak aan het eind een foto of filmpje van het hele bord, liefst recht van boven en zonder felle lamp of schaduw. Tik daarna de 4 hoeken aan. De app vult zelf in wat hij zeker ziet en geeft een betrouwbaarheidsscore. Is die geen 100%, maak dan nog een foto vanaf een andere kant van de tafel: elke foto erbij maakt meer routes zeker. Wat daarna nog twijfel is, beantwoord je zelf.</p>
 ${bs.msg?`<p class="note" role="status">${esc(bs.msg)}</p>`:''}
 <div class="row" style="margin-top:8px"><label for="bsf" class="btn pri" style="display:inline-flex;align-items:center;margin:0">Foto van het bord</label><input type="file" id="bsf" accept="image/*" capture="environment" hidden><label for="bsv" class="btn" style="display:inline-flex;align-items:center;margin:0">Filmpje van het bord</label><input type="file" id="bsv" accept="video/*" capture="environment" hidden></div>
 <p class="small mut">Bij een filmpje: beweeg rustig over het bord en houd het even stil boven het hele bord. De app kiest het scherpste beeld.</p></div>`;};
@@ -866,7 +887,7 @@ const reset=()=>{S.players=S.players.map(p=>({...newP(0),n:p.n,c:p.c}));S.cur=0;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,i=+b.dataset.i,P=S.players[S.cur];let focus=null,top=false;
-  if(a=='bstap'){if(bs.mode!='tap'||bs.taps.length>=4)return;const r=b.getBoundingClientRect();bs.taps.push([(e.clientX-r.left)*b.width/r.width,(e.clientY-r.top)*b.height/r.height]);bsDraw();if(bs.taps.length==4)bsRun();else{const h=b.closest('.card')?.querySelector('p.small');if(h)h.textContent=`Tik op de 4 buitenste hoekpunten van het speelbord (${bs.taps.length} van 4). Volgorde maakt niet uit.`;}return;}
+  if(a=='bstap'){if(bs.mode!='tap'||bs.taps.length>=4)return;const r=b.getBoundingClientRect();const P=bsPad();bs.taps.push([(e.clientX-r.left)*b.width/r.width-P,(e.clientY-r.top)*b.height/r.height-P]);bsDraw();if(bs.taps.length==4)bsRun();else{const h=b.closest('.card')?.querySelector('p.small');if(h)h.textContent=`Tik op de 4 buitenste hoekpunten van het speelbord (${bs.taps.length} van 4). Volgorde maakt niet uit. Valt een hoek net buiten de foto? Tik dan in de grijze rand, op de plek waar die hoek zou zitten.`;}return;}
   if(a=='new'||a=='hdel'){if(armed!=a){armed=a;render();return;}}
   armed=null;note='';
   if(a=='settheme'){theme=b.dataset.t;try{localStorage.setItem('ttr-theme',theme)}catch(e){}applyTheme();render();return;}
@@ -882,11 +903,12 @@ document.addEventListener('click',e=>{
   if(a=='enddel'){endImg=null;try{localStorage.removeItem('ttr-endbg')}catch(e){}render();return;}
   if(a=='bgdel'){try{localStorage.removeItem('ttr-bg')}catch(e){}bgImg=null;render();return;}
   if(a=='bsundo'){bs.taps.pop();bsDraw();render();return;}
-  if(a=='bsno'){bs={...bs,mode:'',cv:null,img:null,taps:[],res:null,merged:null,msg:''};render();return;}
+  if(a=='bsno'){bs={...bs,mode:'',cv:null,img:null,taps:[],res:null,msg:''};bsReset();render();return;}
   if(a=='bsq'||a=='bsqn'||a=='bsqb'){const ri=bs.q[bs.qi];if(a=='bsqb'){bs.qi=Math.max(0,bs.qi-1);render();return;}
     if(a=='bsq'){const dbl=BSD.r[ri].d,p=S.players[i];if(i<0||!dbl)S.players.forEach(o=>{if(o!==p)o.e=o.e.filter(x=>x!=ri);});
       if(p){if(dbl&&p.e.includes(ri))p.e=p.e.filter(x=>x!=ri);else if(!p.e.includes(ri)&&owners(ri).length<(dbl?2:1))p.e.push(ri);}}
-    if(a=='bsqn'||i<0||!BSD.r[ri].d){bs.done.add(ri);bs.qi++;}save();render();$('#bsc')?.closest('.card')?.scrollIntoView({block:'start'});return;}
+    delete bs.auto[ri];if(a=='bsqn'||i<0||!BSD.r[ri].d){bs.man.add(ri);bs.qi++;}save();render();$('#bsc')?.closest('.card')?.scrollIntoView({block:'start'});return;}
+  if(a=='bsask'){bs.ask=true;render();$('#bsc')?.closest('.card')?.scrollIntoView({block:'start'});return;}
   if(a=='bsre'){bs={...bs,mode:'tap',taps:[],res:null,msg:''};render();return;}
   switch(a){
     case 'view':S.view=b.dataset.v;top=true;break;
@@ -922,8 +944,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target,c=t.dataset.c;
-  if(t.id=='bsf'&&t.files[0]){bs.merged=null;bsStart(t.files[0],'end');return;}
-  if(t.id=='bsv'&&t.files[0]){bs.merged=null;bsStart(t.files[0],'end');return;}
+  if(t.id=='bsf'&&t.files[0]){bsReset();bsStart(t.files[0],'end');return;}
+  if(t.id=='bsv'&&t.files[0]){bsReset();bsStart(t.files[0],'end');return;}
   if(t.id=='bsf2'&&t.files[0]){bsStart(t.files[0],'end');return;}
   if(t.id=='lsf'&&t.files[0]){bsStart(t.files[0],'live');return;}
   if(t.id=='bgf'&&t.files[0]){bsStart(t.files[0],'bg');return;}
