@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a3201a">
+<title>Ticket to Ride puntenteller</title>
+<meta name="claude:search" content="Een puntenteller voor het bordspel Ticket to Ride, gemaakt voor de mobiele telefoon. Kies een bord (Verenigde Staten, Europa, Scandinavië, Duitsland, Zwitserland, India of een eigen variant), voer per speler routes, bestemmingskaartjes, stations en bonussen in en zie de stand live op spoorbanen. Met spelregels per bord, een uitslag met analyse per speler en een geschiedenis van gespeelde potjes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#f1f1f1);--mut:light-dark(#5d5d5d,#a9a9a9);--card:light-dark(#f2efea,#222120);--line:light-dark(#dcd8d0,#38352f);--red:#a3201a;--yel:#efb81b;--ok:light-dark(#1f7a3c,#5fcf86);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,7vw,44px)}
+h2{font-size:28px;margin:28px 0 10px}
+h3{font-size:21px;margin:18px 0 6px}
+p{margin:6px 0}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+header{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
+header .sub{opacity:.85;font-size:15px}
+.wrap{max-width:760px;margin:0 auto}
+main{padding:0 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto}
+/* spoorbanen */
+.lanes{margin-top:12px;display:grid;gap:6px}
+.lane{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.6em;align-items:center;gap:8px;font-size:14px}
+.lane .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{position:relative;height:24px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 3px,transparent 3px 11px) center/100% 12px no-repeat}
+.rail::before,.rail::after{content:"";position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.75)}
+.rail::before{top:5px}.rail::after{bottom:5px}
+.car{position:absolute;top:2px;width:30px;height:20px;margin-left:-15px;border-radius:4px 7px 4px 4px;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:left .35s}
+.lane .sc{font:700 20px "Barlow Condensed",sans-serif;text-align:right}
+@media (prefers-reduced-motion:reduce){.car{transition:none}}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{background:none;border:0;color:var(--mut);font:600 14px Barlow,sans-serif;min-height:56px;padding:6px 2px;border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--ink);border-top-color:var(--red)}
+/* controls */
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.full{width:100%}
+select,input[type=text],input[type=number]{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}
+.chk input{width:22px;height:22px}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:12px 0}
+/* spelers */
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
+.sw{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;border-radius:22px;border:2px solid var(--line);background:var(--bg);padding:6px 14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.tabs button[aria-pressed=true]{border-color:var(--ink)}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none;border:1px solid rgba(255,255,255,.5)}
+.tot{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.tot .big{font-size:56px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.meter i{display:block;height:100%;background:var(--ink)}
+.meter.over i{background:var(--bad)}
+/* routes */
+.rt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rt:last-child{border-bottom:0}
+.wag{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.wag b{width:16px;height:11px;border-radius:2px}
+.rt .meta{font-size:14px;color:var(--mut)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:600;line-height:1}
+.step output{width:2.2em;text-align:center;font:700 24px "Barlow Condensed",sans-serif}
+/* kaartjes */
+.tk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tk span{display:inline-flex;align-items:center;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.tk button{border:0;background:none;min-height:40px;padding:0 10px;font-weight:600}
+.tk .ok{color:var(--ok)}.tk .no{color:var(--bad);text-decoration:line-through}
+.tk .x{border-left:1px solid var(--line);color:var(--mut)}
+.tin{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.tog{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600;text-align:left;width:100%;display:flex;justify-content:space-between;gap:10px;margin:6px 0}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{background:light-dark(#fff4d1,#3a3015);border-radius:10px;padding:10px 12px;font-size:15px;margin:12px 0}
+.warn{color:var(--bad);font-weight:600}
+/* uitslag */
+.pod{display:grid;gap:8px;margin-top:14px}
+.pod div{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 14px}
+.pod .pl1{background:var(--red);color:#fff}
+.pod .pos{font:700 30px "Barlow Condensed",sans-serif}
+.pod .big{font-size:36px}
+.bars{display:grid;gap:14px}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut);margin-top:4px}
+.key s{text-decoration:none;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+ul.ins{padding-left:20px;margin:6px 0}
+ul.ins li{margin:8px 0}
+.pts{display:grid;gap:6px}
+.pts div{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:15px}
+.pts i{display:block;height:18px;background:var(--red);border-radius:3px}
+ol.rules li,ul.rules li{margin:6px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Ticket to Ride puntenteller</h1>
+    <div class="sub" id="sub">Laden…</div>
+    <div class="lanes" id="lanes" aria-label="Huidige stand"></div>
+  </div>
+</header>
+<main id="main"></main>
+<nav aria-label="Onderdelen">
+  <button data-a="view" data-v="spel">Spel</button>
+  <button data-a="view" data-v="tel">Tellen</button>
+  <button data-a="view" data-v="uit">Uitslag</button>
+  <button data-a="view" data-v="regels">Regels</button>
+  <button data-a="view" data-v="hist">Historie</button>
+</nav>
+<script>
+{
+const PTS={1:1,2:2,3:4,4:7,5:10,6:15,7:18,8:21,9:27};
+const MANDALA=[0,5,10,20,30,35,40];
+const COLORS=[['Rood','#d62828'],['Blauw','#1d5fd1'],['Groen','#2a9d4b'],['Geel','#e9b500'],['Zwart','#2b2b2b']];
+// shortcut: alleen de bekendste borden zijn voorgeprogrammeerd; andere kaarten via "Eigen variant" + Overige punten.
+const MAPS={
+  usa:{n:'Verenigde Staten',trains:45,max:6,p:'2–5',b:[{id:'long',n:'Langste doorlopende route',v:10},{id:'globe',n:'Globetrotter (uitbreiding 1910)',v:15,auto:1,opt:1}],
+    tb:'Meeste voltooide bestemmingskaartjes wint; daarna wie de bonus voor de langste route heeft.',
+    r:['Start: 4 treinkaarten en 3 bestemmingskaartjes, waarvan je er minstens 2 houdt.','Bij 2–3 spelers mag van een dubbele route maar één spoor gebruikt worden.','Langste doorlopende route: 10 punten. Bij gelijkspel krijgen alle betrokken spelers de bonus.','Met de 1910-uitbreiding kun je de Globetrotter (15 punten, meeste voltooide kaartjes) aanzetten.']},
+  europe:{n:'Europa',trains:45,max:8,st:3,p:'2–5',b:[{id:'long',n:'Europese Express (langste route)',v:10}],
+    tb:'Meeste voltooide bestemmingskaartjes wint; daarna wie de minste stations gebruikte; daarna de Europese Express.',
+    r:['Start: 1 lang en 3 korte bestemmingskaartjes, waarvan je er minstens 2 houdt. Niet gehouden lange kaartjes gaan uit het spel.','Veerboten: voor elk locomotiefsymbool op de route moet je een locomotief spelen.','Tunnels: draai na je betaling 3 kaarten van de stapel om. Voor elke kaart in jouw kleur (of locomotief) betaal je één extra kaart, of je ziet af van de route.','Stations: het 1e kost 1 kaart, het 2e 2 en het 3e 3 kaarten van één kleur. Met een station gebruik je aan het eind één route van een tegenstander vanuit die stad.','Elk niet-gebruikt station is aan het eind 4 punten waard.','Routes van 8 wagons leveren 21 punten op.']},
+  nordic:{n:'Scandinavië (Nordic Countries)',trains:40,max:9,p:'2–3',b:[{id:'globe',n:'Globetrotter (meeste voltooide kaartjes)',v:10,auto:1}],
+    tb:'Meeste voltooide bestemmingskaartjes wint.',
+    r:['Elke speler heeft 40 wagons; bedoeld voor 2–3 spelers.','Locomotieven mogen alleen voor veerboten en tunnels worden gebruikt; je mag er wel open één pakken als je dan geen tweede kaart meer neemt.','De route Murmansk–Lieksa van 9 wagons levert 27 punten op.','Er is geen bonus voor de langste route, wel 10 punten Globetrotter voor de meeste voltooide kaartjes.']},
+  de:{n:'Duitsland (Deutschland)',trains:45,max:7,p:'2–5',b:[{id:'globe',n:'Globetrotter (meeste voltooide kaartjes)',v:15,auto:1}],
+    tb:'Meeste voltooide bestemmingskaartjes wint.',
+    r:['Er is geen bonus voor de langste route; de Globetrotter levert 15 punten op.','Bij een gelijk aantal voltooide kaartjes krijgen alle betrokken spelers de Globetrotter.']},
+  ch:{n:'Zwitserland',trains:40,max:6,p:'2–3',b:[{id:'long',n:'Langste doorlopende route',v:10}],
+    tb:'Meeste voltooide bestemmingskaartjes wint; daarna de langste route.',
+    r:['Elke speler heeft 40 wagons; bedoeld voor 2–3 spelers.','Landkaartjes: je verbindt een stad of land met een van de genoemde buurlanden. Je scoort de hoogste waarde die je haalt; haal je er geen, dan verlies je de laagste waarde.','Tunnels kunnen met treinkaarten van elke kleur plus locomotieven worden geclaimd.']},
+  india:{n:'India',trains:45,max:8,p:'2–4',mandala:1,b:[],
+    tb:'Meeste voltooide bestemmingskaartjes wint.',
+    r:['Mandala-bonus: een voltooid kaartje telt mee als je de twee steden via twee volledig verschillende routes hebt verbonden.','Bonus voor 1/2/3/4/5/6+ zulke kaartjes: 5/10/20/30/35/40 punten.']},
+  custom:{n:'Eigen variant / andere kaart',trains:45,max:9,p:'2–5',b:[{id:'long',n:'Langste route',v:10,opt:1,def:1},{id:'globe',n:'Globetrotter (meeste voltooide kaartjes)',v:15,auto:1,opt:1}],
+    tb:'Volg de regel van je eigen bord; meestal wint wie de meeste kaartjes voltooide.',
+    r:['Voor borden die hier niet staan. Zet de bonussen aan die bij jouw kaart horen.','Speciale punten (aandelen, tolgeld, passagiers enz.) vul je in bij Overige punten.']}
+};
+const GEN=['Een beurt is één van drie acties: twee treinkaarten pakken (een open locomotief telt als twee), een route claimen, of drie bestemmingskaartjes trekken en er minstens één houden.','Een route claim je met evenveel kaarten van de juiste kleur als het aantal vakjes; grijze routes met elke kleur, zolang het één kleur is. Locomotieven zijn joker.','Routepunten tel je meestal al tijdens het spel; controleer ze aan het eind met deze app.','Het einde: zodra iemand na zijn beurt 0, 1 of 2 wagons over heeft, krijgt iedereen (ook die speler) nog één laatste beurt.','Aan het eind tellen voltooide bestemmingskaartjes op en niet-voltooide gaan eraf.','Daarna volgen de bonussen van het bord.'];
+
+const K='ttr-teller-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=n=>Math.round(n*10)/10;
+const comma=n=>String(nf(n)).replace('.',',');
+const newP=i=>({n:'Speler '+(i+1),c:i%5,r:{},t:[],st:3,b:{},md:0,x:0});
+const sum=a=>a.reduce((s,t)=>s+t.v,0);
+
+function sample(){
+  const p=(n,c,r,t,long)=>({...newP(0),n,c,r,t:t.map(([v,ok])=>({v,ok:!!ok})),b:{long}});
+  return {map:'usa',on:{},cur:0,view:'tel',sample:true,hist:[],players:[
+    p('Anna',0,{1:1,2:3,3:2,4:2,5:1,6:1},[[20,1],[8,1],[13,0]],true),
+    p('Bram',1,{2:4,3:3,4:1,6:2},[[11,1],[9,1],[5,1],[17,0]],false),
+    p('Chris',2,{1:2,2:2,3:4,4:3,5:1},[[21,1],[10,0]],false)]};
+}
+let S,armed=null;
+
+const map=()=>MAPS[S.map]||MAPS.usa;
+const active=()=>map().b.filter(b=>!b.opt||(S.on[b.id]??!!b.def));
+function calc(p){
+  const m=map(),E=Object.entries(p.r).filter(([l])=>+l<=m.max);
+  const routes=E.reduce((s,[l,c])=>s+PTS[l]*c,0),trains=E.reduce((s,[l,c])=>s+l*c,0),nR=E.reduce((s,[,c])=>s+c,0);
+  const long5=E.filter(([l])=>l>=5).reduce((s,[l,c])=>s+PTS[l]*c,0);
+  const ok=p.t.filter(t=>t.ok),bad=p.t.filter(t=>!t.ok),tP=sum(ok),tM=sum(bad);
+  const st=m.st?p.st*4:0,md=m.mandala?MANDALA[Math.min(p.md,6)]:0;
+  const okMax=Math.max(...S.players.map(q=>q.t.filter(t=>t.ok).length));
+  const got=active().filter(b=>b.auto?(ok.length===okMax&&okMax>0):!!p.b[b.id]);
+  const bonus=got.reduce((s,b)=>s+b.v,0)+md,x=+p.x||0;
+  return {routes,trains,nR,long5,okN:ok.length,badN:bad.length,tP,tM,st,md,got,bonus,x,
+    extra:bonus+st+x,total:routes+tP-tM+st+bonus+x,hasLong:got.some(b=>b.id=='long')};
+}
+const rank=(a,b)=>b.total-a.total||b.okN-a.okN||b.st-a.st||b.hasLong-a.hasLong;
+const results=()=>S.players.map((p,i)=>({p,i,...calc(p)})).sort(rank);
+const col=p=>COLORS[p.c][1];
+
+function lanes(){
+  const R=S.players.map(calc),top=Math.max(100,Math.ceil(Math.max(...R.map(r=>r.total))/50)*50);
+  $('#lanes').innerHTML=S.players.map((p,i)=>`<div class="lane"><span class="nm">${esc(p.n)}</span><div class="rail"><span class="car" style="left:${Math.max(0,Math.min(100,R[i].total/top*100))}%;background:${col(p)}"></span></div><span class="sc">${R[i].total}</span></div>`).join('');
+  $('#sub').textContent=`${map().n} · ${S.players.length} spelers · schaal 0–${top}`;
+}
+
+const V={};
+V.spel=()=>{const m=map();return `
+<h2>Bord</h2>
+<label for="map">Welke kaart speel je?</label>
+<select id="map" data-c="map" class="full">${Object.entries(MAPS).map(([k,v])=>`<option value="${k}"${k==S.map?' selected':''}>${v.n}</option>`).join('')}</select>
+<p class="mut small">${m.trains} wagons per speler · ${m.p} spelers · routes tot ${m.max} wagons${m.st?' · 3 stations':''}</p>
+${m.b.filter(b=>b.opt).map(b=>`<label class="chk"><input type="checkbox" id="on-${b.id}" data-c="on" data-id="${b.id}"${(S.on[b.id]??!!b.def)?' checked':''}> ${b.n} (${b.v} punten)</label>`).join('')}
+<h2>Spelers</h2>
+${S.players.map((p,i)=>`<div class="card"><div class="pl"><div><label for="pn${i}" style="margin-top:0">Naam speler ${i+1}</label><input type="text" id="pn${i}" class="full" data-c="name" data-i="${i}" value="${esc(p.n)}" maxlength="20" autocomplete="off"></div>
+${S.players.length>2?`<button class="btn" data-a="delp" data-i="${i}" aria-label="Verwijder ${esc(p.n)}">Verwijder</button>`:''}</div>
+<div class="sw" role="group" aria-label="Kleur">${COLORS.map(([n,c],k)=>`<button data-a="col" data-i="${i}" data-c="${k}" style="background:${c}" aria-label="${n}" aria-pressed="${p.c==k}"></button>`).join('')}</div></div>`).join('')}
+<div class="row">${S.players.length<5?'<button class="btn" data-a="addp">Speler toevoegen</button>':''}<button class="btn pri" data-a="view" data-v="tel">Punten tellen</button></div>
+<h2>Nieuw spel</h2>
+<p class="mut">Zet alle punten op nul en houd bord en spelers.</p>
+<button class="btn" data-a="new">${armed=='new'?'Zeker? Tik nogmaals':'Nieuw spel starten'}</button>`;};
+
+V.tel=()=>{const m=map(),P=S.players[S.cur],c=calc(P),cl=col(P),over=c.trains>m.trains;
+return `
+<div class="tabs" role="group" aria-label="Kies speler">${S.players.map((p,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="${i==S.cur}"><span class="dot" style="background:${col(p)}"></span>${esc(p.n)} · ${calc(p).total}</button>`).join('')}</div>
+${S.sample?'<p class="note">Dit is een voorbeeldspel. Ga naar Spel → Nieuw spel starten om zelf te beginnen.</p>':''}
+<div class="card">
+ <div class="tot"><div><h2 style="margin:0">${esc(P.n)}</h2><span class="mut">${c.nR} routes · ${c.okN} van ${P.t.length} kaartjes gehaald</span></div><span class="big">${c.total}</span></div>
+ <div class="meter${over?' over':''}"><i style="width:${Math.min(100,c.trains/m.trains*100)}%"></i></div>
+ <div class="small ${over?'warn':'mut'}">${c.trains} van ${m.trains} wagons gebruikt${over?' — dat zijn er meer dan in de doos zitten, controleer de routes':` · ${m.trains-c.trains} over`}</div>
+</div>
+<h3>Routes</h3>
+<div class="card">${Array.from({length:m.max},(_,k)=>k+1).map(l=>{const n=P.r[l]||0;return `<div class="rt"><div><div class="wag" aria-hidden="true">${'<b style="background:'+cl+'"></b>'.repeat(l)}</div><div class="meta">${l} wagon${l>1?'s':''} · ${PTS[l]} pt per route${n?` · <b style="color:var(--ink)">${n*PTS[l]} pt</b>`:''}</div></div>
+<div class="step"><button data-a="r-" data-i="${l}" aria-label="Route van ${l} minder">−</button><output aria-label="Aantal routes van ${l}">${n}</output><button data-a="r+" data-i="${l}" aria-label="Route van ${l} erbij">+</button></div></div>`;}).join('')}
+ <p class="small mut">Routepunten: <b style="color:var(--ink)">${c.routes}</b></p></div>
+<h3>Bestemmingskaartjes</h3>
+<div class="card">
+ <label for="tv" style="margin-top:0">Waarde van het kaartje</label>
+ <div class="tin"><input type="number" id="tv" inputmode="numeric" min="1" max="99" placeholder="bijv. 12"><button class="btn pri" data-a="tok">Gehaald</button><button class="btn" data-a="tbad">Mislukt</button></div>
+ <div class="tk">${P.t.map((t,i)=>`<span><button class="${t.ok?'ok':'no'}" data-a="tflip" data-i="${i}" aria-label="${t.v} punten, ${t.ok?'gehaald':'mislukt'}; tik om te wisselen">${t.ok?'+':'−'}${t.v}</button><button class="x" data-a="tdel" data-i="${i}" aria-label="Verwijder kaartje ${t.v}">×</button></span>`).join('')||'<span class="mut small" style="border:0;background:none">Nog geen kaartjes ingevoerd.</span>'}</div>
+ <p class="small mut">Tik op een kaartje om gehaald/mislukt te wisselen. Saldo: <b style="color:var(--ink)">${c.tP-c.tM>0?'+':''}${c.tP-c.tM}</b> (+${c.tP} / −${c.tM})</p>
+</div>
+${m.st?`<h3>Stations</h3><div class="card"><div class="rt" style="border:0"><div>Niet-gebruikte stations<div class="meta">4 punten per station · ${c.st} pt</div></div><div class="step"><button data-a="st-" aria-label="Station minder">−</button><output>${P.st}</output><button data-a="st+" aria-label="Station meer">+</button></div></div></div>`:''}
+${m.mandala?`<h3>Mandala-bonus</h3><div class="card"><div class="rt" style="border:0"><div>Kaartjes met twee aparte verbindingen<div class="meta">${c.md} pt (5/10/20/30/35/40)</div></div><div class="step"><button data-a="md-" aria-label="Minder">−</button><output>${P.md}</output><button data-a="md+" aria-label="Meer">+</button></div></div></div>`:''}
+${active().length?`<h3>Bonussen</h3><div class="card">${active().map(b=>b.auto
+  ?`<div class="tog" aria-disabled="true" style="opacity:.9"><span>${b.n}<br><span class="small mut">automatisch op basis van voltooide kaartjes</span></span><b>${c.got.includes(b)?'+'+b.v:'—'}</b></div>`
+  :`<button class="tog" data-a="bon" data-id="${b.id}" aria-pressed="${!!P.b[b.id]}"><span>${b.n}</span><b>+${b.v}</b></button>`).join('')}
+ <p class="small mut">Gelijke stand? Geef de bonus aan alle betrokken spelers.</p></div>`:''}
+<h3>Overige punten</h3>
+<div class="card"><label for="xp" style="margin-top:0">Correctie of extra punten van je bord (mag negatief)</label><input type="number" id="xp" inputmode="numeric" data-c="x" value="${P.x||''}" placeholder="0" class="full"></div>
+<div class="row"><button class="btn pri" data-a="next">Volgende speler</button><button class="btn" data-a="view" data-v="uit">Naar uitslag</button></div>`;};
+
+V.uit=()=>{const m=map(),R=results(),w=R[0],tie=R[1]&&R[1].total==w.total;
+const scale=Math.max(1,...R.map(r=>r.routes+r.tP+r.extra));
+const seg=[['Routes','var(--ink)','routes'],['Kaartjes','var(--yel)','tP'],['Bonus en overig','var(--red)','extra']];
+const ins=[];
+if(R.length>1)ins.push(tie?`${esc(w.p.n)} en ${esc(R[1].p.n)} staan gelijk op ${w.total}. Beslissing: ${m.tb}`:`${esc(w.p.n)} wint met ${w.total} punten, ${w.total-R[1].total} meer dan ${esc(R[1].p.n)}.`);
+const eff=[...R].filter(r=>r.trains).sort((a,b)=>b.total/b.trains-a.total/a.trains)[0];
+if(eff)ins.push(`${esc(eff.p.n)} haalde de meeste punten per wagon: ${comma(eff.total/eff.trains)} (gemiddeld ${comma(R.reduce((s,r)=>s+r.total,0)/Math.max(1,R.reduce((s,r)=>s+r.trains,0)))}).`);
+const lost=[...R].sort((a,b)=>b.tM-a.tM)[0];
+if(lost&&lost.tM){const alt=lost.total+lost.tM,place=R.filter(r=>r!==lost&&r.total>alt).length+1;
+  ins.push(`${esc(lost.p.n)} verloor ${lost.tM} punten aan ${lost.badN} mislukt${lost.badN>1?'e':''} kaartje${lost.badN>1?'s':''}. Zonder die kaartjes was het ${alt} punten geweest, goed voor plaats ${place}.`);}
+const lg=[...R].filter(r=>r.routes).sort((a,b)=>b.long5/b.routes-a.long5/a.routes)[0];
+if(lg&&lg.long5)ins.push(`Bij ${esc(lg.p.n)} kwam ${Math.round(lg.long5/lg.routes*100)}% van de routepunten uit routes van 5 wagons of meer. Lange routes betalen meer per wagon: 6 wagons is 2,5 punt per wagon, 1 wagon maar 1.`);
+const tk=[...R].filter(r=>r.total>0).sort((a,b)=>b.tP/b.total-a.tP/a.total)[0];
+if(tk&&tk.tP)ins.push(`${esc(tk.p.n)} leunde het meest op kaartjes: ${Math.round(tk.tP/tk.total*100)}% van de punten.`);
+const left=R.filter(r=>r.trains<m.trains-2);
+if(left.length)ins.push(`Niet alle wagons zijn gebruikt: ${left.map(r=>`${esc(r.p.n)} ${m.trains-r.trains}`).join(', ')}. Het spel eindigt pas als iemand 2 of minder over heeft; klopt de invoer?`);
+const ov=R.filter(r=>r.trains>m.trains);
+if(ov.length)ins.push(`<span class="warn">Let op: ${ov.map(r=>esc(r.p.n)).join(', ')} gebruikt meer dan ${m.trains} wagons.</span>`);
+return `
+<h2>Uitslag</h2>
+${S.sample?'<p class="note">Voorbeeldspel.</p>':''}
+<div class="pod">${R.map((r,k)=>`<div class="${k==0?'pl1':''}"><span class="pos">${k+1}</span><span><span class="dot" style="background:${col(r.p)}"></span> <b>${esc(r.p.n)}</b><br><span class="small" style="opacity:.85">${k?`${w.total-r.total} achter`:'winnaar'}${r.got.length?' · '+r.got.map(b=>b.id=='long'?'langste route':'globetrotter').join(', '):''}</span></span><span class="big">${r.total}</span></div>`).join('')}</div>
+<h2>Waar komen de punten vandaan</h2>
+<div class="bars">${R.map(r=>`<div><div class="row" style="justify-content:space-between"><b>${esc(r.p.n)}</b><span class="mut small">${r.tM?`<span class="warn">−${r.tM} mislukt</span>`:''}</span></div>
+<div class="bar">${seg.map(([n,c,k])=>r[k]>0?`<i style="width:${r[k]/scale*100}%;background:${c}" title="${n} ${r[k]}"></i>`:'').join('')}</div>
+<div class="key">${seg.map(([n,c,k])=>`<span><s style="background:${c}"></s>${n} ${r[k]}</span>`).join('')}</div></div>`).join('')}</div>
+<h2>Analyse</h2>
+<ul class="ins">${ins.map(t=>`<li>${t}</li>`).join('')}</ul>
+<h2>Cijfers per speler</h2>
+<table class="stack"><thead><tr><th>Speler</th><th>Routes</th><th>Wagons</th><th>Gem. lengte</th><th>Kaartjes</th><th>Bonus</th><th>Pt/wagon</th><th>Totaal</th></tr></thead><tbody>
+${R.map(r=>`<tr><td>${esc(r.p.n)}</td><td>${r.nR} (${r.routes} pt)</td><td>${r.trains}/${m.trains}</td><td>${r.nR?comma(r.trains/r.nR):'–'}</td><td>${r.okN}/${r.p.t.length} (${r.tP-r.tM>0?'+':''}${r.tP-r.tM})</td><td>${r.extra}</td><td>${r.trains?comma(r.total/r.trains):'–'}</td><td><b>${r.total}</b></td></tr>`).join('')}
+</tbody></table>
+<h2>Opslaan</h2>
+<p class="mut">Bewaar deze uitslag in de historie op dit toestel.</p>
+<button class="btn pri" data-a="save">Uitslag opslaan</button>`;};
+
+V.regels=()=>{const m=map(),mx=Math.max(m.max,6);return `
+<h2>${m.n}</h2>
+<p>${m.trains} wagons per speler · ${m.p} spelers${m.st?' · 3 stations per speler':''}</p>
+<ul class="rules">${m.r.map(t=>`<li>${t}</li>`).join('')}</ul>
+<p><b>Gelijkspel:</b> ${m.tb}</p>
+<h2>Punten per route</h2>
+<div class="pts">${Array.from({length:mx},(_,k)=>k+1).map(l=>`<div><span>${l} wagon${l>1?'s':''}</span><i style="width:${PTS[l]/PTS[mx]*100}%"></i><span><b>${PTS[l]}</b> · ${comma(PTS[l]/l)}/wagon</span></div>`).join('')}</div>
+<h2>Algemene regels</h2>
+<ol class="rules">${GEN.map(t=>`<li>${t}</li>`).join('')}</ol>
+<h2>Bonussen per bord</h2>
+<table><thead><tr><th>Bord</th><th>Bonus</th></tr></thead><tbody>${Object.values(MAPS).map(v=>`<tr><td>${v.n}</td><td>${[...v.b.map(b=>`${b.n.replace(/ \(.*\)/,'')} ${b.v}`),v.st?'stations 4 per stuk':'',v.mandala?'Mandala 5–40':''].filter(Boolean).join(', ')||'–'}</td></tr>`).join('')}</tbody></table>
+<p class="small mut">Samenvatting in eigen woorden. Bij twijfel geldt het regelboek van jouw editie.</p>`;};
+
+V.hist=()=>{const H=S.hist,st={};
+H.forEach(g=>{const top=Math.max(...g.ps.map(p=>p.t));g.ps.forEach(p=>{const s=st[p.n]??={n:p.n,g:0,w:0,sum:0,best:0,ok:0,all:0};s.g++;s.sum+=p.t;s.best=Math.max(s.best,p.t);s.w+=p.t==top;s.ok+=p.ok;s.all+=p.k;});});
+const L=Object.values(st).sort((a,b)=>b.w-a.w||b.sum/b.g-a.sum/a.g),mw=Math.max(1,...L.map(s=>s.w));
+return `
+<h2>Historie</h2>
+${H.length?`<p class="mut">${H.length} opgeslagen spel${H.length>1?'len':''} op dit toestel.</p>
+<h3>Overwinningen</h3>
+<div class="pts">${L.map(s=>`<div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.n)}</span><i style="width:${s.w/mw*100}%;min-width:3px"></i><span><b>${s.w}</b> van ${s.g}</span></div>`).join('')}</div>
+<h3>Statistieken</h3>
+<table class="stack"><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Gemiddeld</th><th>Hoogste</th><th>Kaartjes gehaald</th></tr></thead><tbody>
+${L.map(s=>`<tr><td>${esc(s.n)}</td><td>${s.g}</td><td>${s.w}</td><td>${comma(s.sum/s.g)}</td><td>${s.best}</td><td>${s.all?Math.round(s.ok/s.all*100)+'%':'–'}</td></tr>`).join('')}</tbody></table>
+<h3>Gespeelde potjes</h3>
+${[...H].reverse().map(g=>`<div class="card"><b>${esc(g.d)}</b> · ${esc((MAPS[g.m]||{n:g.m}).n)}<br>${g.ps.map(p=>`${esc(p.n)} ${p.t}`).join(' · ')}</div>`).join('')}
+<button class="btn" data-a="hdel">${armed=='hdel'?'Zeker? Tik nogmaals':'Historie wissen'}</button>`
+:'<p class="mut">Nog niets opgeslagen. Sla na een spel de uitslag op om hier overwinningen, gemiddelden en je beste scores te zien.</p>'}
+<p class="small mut">De historie staat alleen in deze browser op dit toestel.</p>`;};
+
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function render(){
+  if(!V[S.view])S.view='tel';
+  S.cur=Math.min(S.cur,S.players.length-1);
+  $('#main').innerHTML=V[S.view]();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==S.view?'page':'false'));
+  lanes();
+}
+const today=()=>{const d=new Date();return d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,i=+b.dataset.i,P=S.players[S.cur];let focus=null,top=false;
+  if(a=='new'||a=='hdel'){if(armed!=a){armed=a;render();return;}}
+  armed=null;
+  switch(a){
+    case 'view':S.view=b.dataset.v;top=true;break;
+    case 'pick':S.cur=i;break;
+    case 'next':S.cur=(S.cur+1)%S.players.length;top=true;break;
+    case 'r+':P.r[i]=(P.r[i]||0)+1;break;
+    case 'r-':P.r[i]=Math.max(0,(P.r[i]||0)-1);break;
+    case 'tok':case 'tbad':{const v=parseInt($('#tv').value,10);if(!(v>0&&v<100)){$('#tv').focus();return;}P.t.push({v,ok:a=='tok'});focus='#tv';break;}
+    case 'tflip':P.t[i].ok=!P.t[i].ok;break;
+    case 'tdel':P.t.splice(i,1);break;
+    case 'st+':P.st=Math.min(3,P.st+1);break;
+    case 'st-':P.st=Math.max(0,P.st-1);break;
+    case 'md+':P.md=Math.min(20,P.md+1);break;
+    case 'md-':P.md=Math.max(0,P.md-1);break;
+    case 'bon':P.b[b.dataset.id]=!P.b[b.dataset.id];break;
+    case 'col':S.players[i].c=+b.dataset.c;break;
+    case 'addp':if(S.players.length<5)S.players.push(newP(S.players.length));break;
+    case 'delp':if(S.players.length>2)S.players.splice(i,1);break;
+    case 'new':S.players=S.players.map(p=>({...newP(0),n:p.n,c:p.c}));S.cur=0;S.sample=false;S.view='tel';top=true;break;
+    case 'save':S.hist.push({d:today(),m:S.map,ps:results().map(r=>({n:r.p.n,t:r.total,ok:r.okN,k:r.p.t.length}))});S.view='hist';top=true;break;
+    case 'hdel':S.hist=[];break;
+  }
+  save();render();
+  if(focus)$(focus)?.focus();
+  if(top)scrollTo(0,0);
+});
+document.addEventListener('change',e=>{
+  const t=e.target,c=t.dataset.c;if(!c)return;
+  if(c=='map')S.map=t.value;
+  if(c=='name')S.players[+t.dataset.i].n=t.value.trim()||'Speler '+(+t.dataset.i+1);
+  if(c=='on')S.on[t.dataset.id]=t.checked;
+  if(c=='x')S.players[S.cur].x=parseInt(t.value,10)||0;
+  save();render();
+});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='tv'){e.preventDefault();$('[data-a=tok]').click();}});
+
+function start(d){
+  let s=d&&d.players?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(K))}catch(e){}}
+  S=s&&Array.isArray(s.players)&&s.players.length?s:sample();
+  S.hist=S.hist||[];S.on=S.on||{};
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+  // zelfcontrole: voorbeeldspel Anna = routes 54 + kaartjes 28-13 + langste route 10 = 79
+  console.assert(!S.sample||calc(S.players[0]).total===79,'telling klopt niet');
+}
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
