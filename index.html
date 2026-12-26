@@ -50,7 +50,7 @@ main{padding:0 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:760px
 .lane .sc{font:700 20px "Barlow Condensed",sans-serif;text-align:right}
 @media (prefers-reduced-motion:reduce){.car{transition:none}}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav button{background:none;border:0;color:var(--mut);font:600 14px Barlow,sans-serif;min-height:56px;padding:6px 1px;border-top:3px solid transparent}
+nav button{background:none;border:0;color:var(--mut);font:600 clamp(13px,3.6vw,15px) Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;min-height:56px;padding:6px 1px;border-top:3px solid transparent}
 nav button[aria-current=page]{color:var(--ink);border-top-color:var(--red)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -315,8 +315,8 @@ function sample(){
     p('Chris',2,[['Dieppe','Brest'],['Dieppe','Bruxelles'],['Amsterdam','Bruxelles'],['Amsterdam','Essen'],['Essen','Kobenhavn'],['Kobenhavn','Stockholm'],['Essen','Berlin'],['Berlin','Warszawa'],['Warszawa','Kyiv'],['Kyiv','Kharkov']],[['Frankfurt','Kobenhavn'],['Amsterdam','Wilno'],['Essen','Kyiv']],[])]};
 }
 let S,armed=null,memo=new Map(),q={rq:'',tq:'',vq:'',zq:''},rv=null,fit=false,AI=null,photos=[],ai={state:'',msg:'',id:null},note='',ROOM=null,peers={},wake=null;
-const APP='2.1';
-const LOG=[['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
+const APP='2.2';
+const LOG=[['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
 
 /* ---------- Licht/donker ---------- */
 const hostTheme=document.documentElement.dataset.theme;
@@ -486,12 +486,12 @@ ${cam.msg?`<p class="note" role="status">${esc(cam.msg)}</p>`:''}
 <label for="lsf" class="btn" style="display:inline-flex;align-items:center;margin:0">Foto voor tussenstand</label><input type="file" id="lsf" accept="image/*" capture="environment" hidden></div></div>`:''}
 <p class="small mut">${wake?'Het scherm blijft aan zolang dit scorebord open is.':'Tip: zet je scherm-time-out langer zodat het scorebord zichtbaar blijft.'}</p>`;};
 
-function boardSvg(P){
+function boardSvg(P,ro){
   const own=(i)=>S.players.filter(p=>p.e.includes(i));
   const lines=ER.map(([a,b,l],i)=>{const[x1,y1]=XY[a],[x2,y2]=XY[b],d=Math.hypot(x2-x1,y2-y1),dash=`${Math.max(4,d/l-4)} 4`,O=own(i),nx=-(y2-y1)/d*4,ny=(x2-x1)/d*4;
     const mid=`<text class="ln" x="${(x1+x2)/2+nx*2.5}" y="${(y1+y2)/2+ny*2.5+4}" text-anchor="middle">${l}</text>`;
     const drawn=O.length?O.map((p,k)=>{const o=O.length>1?(k?1:-1):0;return `<line x1="${x1+nx*o}" y1="${y1+ny*o}" x2="${x2+nx*o}" y2="${y2+ny*o}" stroke="${col(p)}" stroke-width="${O.length>1?5:7}" stroke-dasharray="${dash}"/>`}).join(''):`<line class="rd" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-dasharray="${dash}"/>`;
-    return drawn+mid+`<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-a="edge" data-i="${i}"><title>${cn(a)} – ${cn(b)} (${l})</title></line>`;}).join('');
+    return drawn+mid+(ro?'':`<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-a="edge" data-i="${i}"><title>${cn(a)} – ${cn(b)} (${l})</title></line>`);}).join('');
   const sts=S.players.flatMap(p=>p.sc.map(c=>{const[x,y]=XY[c];return `<path d="M${x-9} ${y-6}l9-9 9 9v10h-18z" fill="${col(p)}" stroke="#fff" stroke-width="1.5"/>`;}));
   const cities=Object.keys(CITY).map(c=>{const[x,y]=XY[c];return `<circle class="ct" cx="${x}" cy="${y}" r="5"/><text x="${x+8}" y="${y-7}">${cn(c)}</text>`;}).join('');
   return `<svg viewBox="0 0 1040 730" ${fit?'width="100%"':'width="1040" height="730"'} role="img" aria-label="Kaart van het Europa-bord met geclaimde routes"><rect width="1040" height="730" fill="var(--sea)"/>${lines}${sts.join('')}${cities}</svg>`;
@@ -571,6 +571,11 @@ return `
 <h2>Uitslag</h2>
 ${S.sample?'<p class="note">Voorbeeldspel.</p>':''}
 <div class="pod">${R.map((r,k)=>`<div class="${k==0?'pl1':''}"><span class="pos">${k+1}</span><span><span class="dot" style="background:${col(r.p)}"></span> <b>${esc(r.p.n)}</b><br><span class="small" style="opacity:.85">${k?`${w.total-r.total} achter`:'winnaar'}${r.got.length?' · '+r.got.map(b=>b.n.replace(/ \(.*\)/,'').toLowerCase()).join(', '):''}</span></span><span class="big">${r.total}</span></div>`).join('')}</div>
+${v.board?`<h2>Het bord bij de eindstand</h2>
+<div class="key" style="font-size:15px">${R.map(r=>`<span><span class="dot" style="background:${col(r.p)}"></span> ${esc(r.p.n)} · ${r.nR} routes · ${r.trains} wagons${r.p.sc.length?` · station${r.p.sc.length>1?'s':''} ${r.p.sc.map(cn).join(', ')}`:''}</span>`).join('')}</div>
+<button class="btn" data-a="fit" style="margin-top:8px">${fit?'Kaart groot (scrollen)':'Hele kaart in beeld'}</button>
+<div class="map" id="map">${boardSvg(null,true)}</div>
+<p class="small mut">Huisjes zijn stations. Wijzigen doe je bij Tellen.</p>`:''}
 <h2>Waar komen de punten vandaan</h2>
 <div class="bars">${R.map(r=>`<div><div class="row" style="justify-content:space-between"><b>${esc(r.p.n)}</b><span class="small">${r.tM?`<span class="warn">−${r.tM} niet gehaald</span>`:''}</span></div>
 <div class="bar">${seg.map(([n,c,k])=>r[k]>0?`<i style="width:${r[k]/scale*100}%;background:${c}" title="${n} ${r[k]}"></i>`:'').join('')}</div>
