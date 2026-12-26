@@ -28,9 +28,19 @@ p{margin:6px 0}
 header{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
 header .sub{opacity:.85;font-size:15px}
 .wrap{max-width:760px;margin:0 auto}
-.hd{display:flex;justify-content:space-between;align-items:start;gap:10px}
-.hb{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:end}
-.hb button{min-height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;padding:4px 12px;font-weight:600;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.tiles button{text-align:left;min-height:92px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.tiles b{font:700 22px/1.05 "Barlow Condensed",sans-serif}
+.tiles span{font-size:14px;color:var(--mut);line-height:1.3}
+.tiles button:first-child{background:var(--red);border-color:var(--red);color:#fff}
+.tiles button:first-child span{color:#fff;opacity:.85}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:48px;border:0;background:var(--bg);font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lrow{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:52px;align-items:center;border:0;background:none;padding:0;font-weight:600;text-align:left}
+.lrow+.lrow{border-top:1px solid var(--line)}
+.lrow .mut{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
 .cl .dot{width:28px;height:28px}
 .cl label{margin:0 0 2px;font-size:14px}
@@ -49,7 +59,7 @@ main{padding:0 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:760px
 .car{position:absolute;top:2px;width:30px;height:20px;margin-left:-15px;border-radius:4px 7px 4px 4px;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:left .35s}
 .lane .sc{font:700 20px "Barlow Condensed",sans-serif;text-align:right}
 @media (prefers-reduced-motion:reduce){.car{transition:none}}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.45fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 nav button{background:none;border:0;color:var(--mut);font:600 clamp(13px,3.6vw,15px) Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;min-height:56px;padding:6px 1px;border-top:3px solid transparent}
 nav button[aria-current=page]{color:var(--ink);border-top-color:var(--red)}
 button,select,input{font:inherit;color:inherit}
@@ -150,20 +160,18 @@ details p{margin:0 0 12px}
 <body>
 <header>
   <div class="wrap">
-    <div class="hd"><h1>Ticket to Ride puntenteller</h1>
-      <div class="hb"><button id="thm" data-a="theme" aria-label="Kleurmodus wisselen">Auto</button><button data-a="view" data-v="live">Scorebord</button></div></div>
+    <h1>Ticket to Ride puntenteller</h1>
     <div class="sub" id="sub">Laden…</div>
     <div class="lanes" id="lanes" aria-label="Huidige stand"></div>
   </div>
 </header>
 <main id="main"></main>
 <nav aria-label="Onderdelen">
-  <button data-a="view" data-v="spel">Spel</button>
+  <button data-a="view" data-v="home">Start</button>
   <button data-a="view" data-v="tel">Tellen</button>
   <button data-a="view" data-v="uit">Uitslag</button>
   <button data-a="view" data-v="regels">Regels</button>
-  <button data-a="view" data-v="faq">Vragen</button>
-  <button data-a="view" data-v="hist">Historie</button>
+  <button data-a="view" data-v="inst">Instellingen</button>
 </nav>
 <script>
 {
@@ -317,13 +325,27 @@ function sample(){
     p('Chris',2,[['Dieppe','Brest'],['Dieppe','Bruxelles'],['Amsterdam','Bruxelles'],['Amsterdam','Essen'],['Essen','Kobenhavn'],['Kobenhavn','Stockholm'],['Essen','Berlin'],['Berlin','Warszawa'],['Warszawa','Kyiv'],['Kyiv','Kharkov']],[['Frankfurt','Kobenhavn'],['Amsterdam','Wilno'],['Essen','Kyiv']],[])]};
 }
 let S,armed=null,memo=new Map(),q={rq:'',tq:'',vq:'',zq:''},rv=null,fit=false,AI=null,photos=[],ai={state:'',msg:'',id:null},note='',ROOM=null,peers={},wake=null;
-const APP='2.4';
-const LOG=[['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
+const APP='2.5';
+const LOG=[['2.5','Nieuwe startpagina, menu Instellingen met licht/donker en een knop om updates te zoeken, rustiger navigatie.'],['2.4','Eigen getekende achtergrond voor de Europa-kaart: land, zee en kust.'],['2.3','De kaart van Europa ligt nu zoals het echte bord: elke stad staat op dezelfde plek.'],['2.2','Uitslag toont het Europa-bord ingekleurd met de treinen en stations van iedere speler.'],['2.1','Installeerbare app (ook offline) en camera die meekijkt voor een geschatte tussenstand.'],['2.0','Alle versies met eigen regels, het volledige Europa-bord (routes aantikken, kaartjes en Europese Express automatisch), versiekeuze bij de start en herkenning via foto, tab Vragen met zoeken, namen per treinkleur, licht/donker en een live scorebord.'],['1.0','Eerste versie: puntentelling, regels, uitslag met analyse en historie.']];
 
 /* ---------- Licht/donker ---------- */
 const hostTheme=document.documentElement.dataset.theme;
 const THEMES=[['auto','Auto'],['light','Licht'],['dark','Donker']];
 let theme='auto';try{theme=localStorage.getItem('ttr-theme')||'auto'}catch(e){}
+/* ---------- Updates ---------- */
+let upd={busy:false,msg:'',url:'',v:''};
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!=(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
+async function checkUpd(){
+  if(window.claude){upd={busy:false,url:'',v:'',msg:'Deze versie op claude.ai werkt zichzelf bij: je hebt altijd de nieuwste versie.'};render();return;}
+  upd={...upd,busy:true,msg:''};render();
+  try{
+    const r=await fetch('https://api.github.com/repos/JillSelten/ttr-puntenteller/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+    if(!r.ok)throw 0;const j=await r.json(),v=(String(j.tag_name).match(/(\d+(?:\.\d+)+)/)||[])[1],apk=(j.assets||[]).find(a=>/\.apk$/.test(a.name));
+    if(v&&newer(v,APP))upd=window.Capacitor&&apk&&/^https:\/\//.test(apk.browser_download_url)?{busy:false,v,url:apk.browser_download_url,msg:`Versie ${v} is beschikbaar.`}:{busy:false,v,url:'',msg:`Versie ${v} is beschikbaar. Vernieuw de pagina om hem te laden.`};
+    else upd={busy:false,url:'',v:'',msg:`Je hebt de nieuwste versie (${APP}).`};
+  }catch(e){upd={busy:false,url:'',v:'',msg:'Zoeken lukte niet. Controleer je internetverbinding en probeer het opnieuw.'};}
+  render();
+}
 function applyTheme(){const r=document.documentElement;if(theme=='auto'){if(hostTheme)r.dataset.theme=hostTheme;else delete r.dataset.theme;}else r.dataset.theme=theme;const b=$('#thm');if(b)b.textContent=THEMES.find(t=>t[0]==theme)[1];}
 applyTheme();
 
@@ -467,11 +489,37 @@ ${note?`<p class="note" role="status">${esc(note)}</p>`:''}</div>
 <div class="row"><button class="btn pri" data-a="view" data-v="tel">Punten tellen</button></div>
 <h2>Nieuw spel</h2>
 <p class="mut">Zet alle punten op nul, houd de spelers en kies daarna de versie.</p>
-<button class="btn" data-a="new">${armed=='new'?'Zeker? Tik nogmaals':'Nieuw spel starten'}</button>
-<h2>App-versie ${APP}</h2>
-<p class="mut">De app werkt zichzelf bij: open je hem na een update, dan krijg je meteen de nieuwe versie. Je spellen en historie blijven bewaard.</p>
-${installEvt?'<button class="btn pri" data-a="install">App installeren op dit toestel</button>':standalone?'<p class="small mut">Je gebruikt de geïnstalleerde app.</p>':'<p class="small mut">Android-app: download het nieuwste bestand ttr-puntenteller.apk bij Releases in de GitHub-repo en installeer het over de oude versie heen.</p>'}
-<details><summary>Wat is nieuw</summary>${LOG.map(([v,t])=>`<p><b>${v}</b> — ${t}</p>`).join('')}</details>`;};
+<button class="btn" data-a="new">${armed=='new'?'Zeker? Tik nogmaals':'Nieuw spel starten'}</button>`;};
+
+W.home=()=>{const R=results(),w=R[0],v=ver();
+const tiles=[['tel','Verder tellen','Routes, kaartjes en bonussen invoeren'],['new','Nieuw spel','Versie en spelers kiezen'],['uit','Uitslag','Eindstand, bord en analyse'],['live','Live scorebord','Grote stand, ook voor een tweede telefoon'],['regels','Regels','Per versie, met puntentabel'],['faq','Vragen','Vaste antwoorden met zoeken'],['hist','Historie','Gespeelde potjes en statistieken'],['inst','Instellingen','Licht/donker, updates, gegevens']];
+return `
+<div class="card" style="margin-top:16px"><span class="small mut">Huidig spel${S.sample?' (voorbeeld)':''}</span>
+<h2 style="margin:4px 0 6px">${v.n}</h2>
+<p>${S.players.map(p=>`<span class="dot" style="background:${col(p)}"></span> ${esc(p.n)}`).join(' &nbsp; ')}</p>
+${w&&!v.first?`<p class="small mut">Aan kop: <b style="color:var(--ink)">${esc(w.p.n)}</b> met ${w.total} punten</p>`:''}</div>
+<div class="tiles">${tiles.map(([k,t,d])=>`<button data-a="${k=='new'?'new':'view'}" data-v="${k}"${k=='new'?' class="tnew"':''}><b>${k=='new'&&armed=='new'?'Zeker? Tik nogmaals':t}</b><span>${k=='new'&&armed=='new'?'Alle punten gaan naar nul':d}</span></button>`).join('')}</div>`;};
+
+W.inst=()=>`
+<h2>Instellingen</h2>
+<h3>Weergave</h3>
+<div class="seg" role="group" aria-label="Kleurmodus">${THEMES.map(([k,n])=>`<button data-a="settheme" data-t="${k}" aria-pressed="${theme==k}">${n}</button>`).join('')}</div>
+<p class="small mut">Auto volgt de instelling van je telefoon.</p>
+<h3>Spel</h3>
+<div class="card list" style="gap:0;padding:4px 16px">
+<button class="lrow" data-a="view" data-v="kies"><span>Versie</span><span class="mut">${ver().n} ›</span></button>
+<button class="lrow" data-a="view" data-v="spel"><span>Spelers en bonussen</span><span class="mut">${S.players.length} spelers ›</span></button></div>
+<h3>Updates</h3>
+<div class="card"><p style="margin-top:0">Je gebruikt versie <b>${APP}</b>.</p>
+${upd.msg?`<p class="${upd.url?'':'small mut'}" role="status">${esc(upd.msg)}</p>`:''}
+${upd.url?`<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${upd.url}">Download versie ${esc(upd.v)}</a><p class="small mut">Open het gedownloade bestand en tik op Installeren. Je spellen blijven bewaard.</p>`:`<button class="btn pri" data-a="upd"${upd.busy?' disabled':''}>${upd.busy?'Bezig met zoeken…':'Zoek naar updates'}</button>`}
+${installEvt?'<button class="btn" data-a="install" style="margin-top:8px">App installeren op dit toestel</button>':''}
+<details style="margin-top:12px;background:var(--bg)"><summary>Wat is nieuw</summary>${LOG.map(([v,t])=>`<p><b>${v}</b> — ${t}</p>`).join('')}</details></div>
+<h3>Gegevens</h3>
+<div class="card"><p class="small mut" style="margin-top:0">Je spellen en historie staan alleen op dit toestel.</p>
+<button class="btn" data-a="hdel">${armed=='hdel'?'Zeker? Tik nogmaals':'Historie wissen'}</button></div>
+<h3>Over</h3>
+<p class="small mut">Onofficiële puntenteller voor Ticket to Ride. Routes en kaartjes van Europa gebaseerd op ticket2ride (Apache-2.0). Regels samengevat in eigen woorden; bij twijfel geldt het regelboek.</p>`;
 
 W.live=()=>{const src=liveSrc(),R=src.ps;return `
 <h2>Live scorebord</h2>
@@ -598,6 +646,7 @@ ${R.map(r=>`<tr><td>${esc(r.p.n)}</td><td>${r.nR} (${r.routes} pt)</td><td>${r.t
 <button class="btn pri" data-a="save">Uitslag opslaan</button>`;};
 
 W.regels=()=>{const v=VMAP[rv]||ver(),mx=Math.max(v.max,6);return `
+<div class="row" style="margin-top:14px"><button class="btn" data-a="view" data-v="faq">Vragen en antwoorden zoeken</button></div>
 <label for="rvs">Regels van versie</label>
 <select id="rvs" class="full" data-c="rv">${VERS.map(x=>`<option value="${x.id}"${x.id==v.id?' selected':''}>${x.n}</option>`).join('')}</select>
 <h2>${v.n}</h2>
@@ -651,7 +700,8 @@ function render(){
   $('#main').innerHTML=W[S.view]();
   if(pos&&$('#map'))[$('#map').scrollLeft,$('#map').scrollTop]=pos;
   if(cam.stream&&$('#camslot')){$('#camslot').append(camVideo);camVideo.play().catch(()=>{});}
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==S.view||(S.view=='kies'&&b.dataset.v=='spel')?'page':'false'));
+  const tab={kies:'home',spel:'home',hist:'home',live:'home',faq:'regels'}[S.view]||S.view;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==tab?'page':'false'));
   filter('rq','rl');filter('tq','tl');filter('zq','fq','#zn',true);vfilter();
   lanes();
 }
@@ -663,7 +713,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,i=+b.dataset.i,P=S.players[S.cur];let focus=null,top=false;
   if(a=='new'||a=='hdel'){if(armed!=a){armed=a;render();return;}}
   armed=null;note='';
-  if(a=='theme'){theme=THEMES[(THEMES.findIndex(t=>t[0]==theme)+1)%3][0];try{localStorage.setItem('ttr-theme',theme)}catch(e){}applyTheme();return;}
+  if(a=='settheme'){theme=b.dataset.t;try{localStorage.setItem('ttr-theme',theme)}catch(e){}applyTheme();render();return;}
+  if(a=='upd'){checkUpd();return;}
   if(a=='view'&&b.dataset.v=='live'&&!wake)navigator.wakeLock?.request('screen').then(l=>{wake=l;l.addEventListener('release',()=>wake=null);if(S.view=='live')render();}).catch(()=>{});
   if(a=='view'&&b.dataset.v!='live'&&wake){wake.release().catch(()=>{});wake=null;}
   if(a=='install'){installEvt?.prompt();installEvt?.userChoice.finally(()=>{installEvt=null;render();});return;}
@@ -752,11 +803,12 @@ function start(d){
   if(!s){try{s=JSON.parse(localStorage.getItem(K))}catch(e){}}
   S=s&&Array.isArray(s.players)&&s.players.length?s:sample();
   S.hist=S.hist||[];S.on=S.on||{};
+  if(!d?.players)S.view=S.sample&&!s?.ts?'kies':'home';
   const seen=new Set();
   S.players.forEach(p=>{p.e??=[];p.tk??=[];p.sc??=[];p.ex??={};p.t??=[];p.r??={};p.b??={};if(seen.has(p.c)||!COLORS[p.c])p.c=COLORS.findIndex((_,k)=>!seen.has(k)&&!S.players.some(o=>o!==p&&o.c==k));seen.add(p.c);});
   S.players=S.players.slice(0,6);
   let was=null;try{was=localStorage.getItem('ttr-v');localStorage.setItem('ttr-v',APP);}catch(e){}
-  if(was&&was!=APP)note=`De app is bijgewerkt naar versie ${APP}. Je spellen en historie zijn bewaard. Bij Spel → Wat is nieuw lees je wat er veranderd is.`;
+  if(was&&was!=APP)note=`De app is bijgewerkt naar versie ${APP}. Je spellen en historie zijn bewaard. Bij Instellingen → Wat is nieuw lees je wat er veranderd is.`;
   window.claude?.hot?.snapshot?.(()=>S);
   render();applyTheme();
   if(note&&S.view!='spel'){const n=document.createElement('p');n.className='note';n.textContent=note;$('#main').prepend(n);}
